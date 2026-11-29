@@ -77,9 +77,9 @@ Deno.serve(async () => {
     ) {
       const notificationTitle =
         priority === "Critical"
-          ? "Critical Task Reminder"
+          ? "🚨 CRITICAL TASK"
           : priority === "High"
-            ? "High Priority Task Reminder"
+            ? "⚠️ HIGH PRIORITY"
             : title;
 
       const response = await fetch(
