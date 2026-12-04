@@ -156,7 +156,8 @@
       padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
     .auth-page{overscroll-behavior:none;padding-top:calc(20px + env(safe-area-inset-top,0px));
       padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-  </style>
+  .matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}.matrix-quadrant{border:1px solid var(--line);border-top:4px solid var(--q);border-radius:12px;padding:12px;min-width:0;background:var(--card)}.matrix-quadrant h3{margin:0;color:var(--q);font-size:17px}.matrix-sub{color:var(--muted);font-size:12px;margin:5px 0 12px}.matrix-task{display:block;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:7px;cursor:pointer;overflow-wrap:anywhere;font:inherit}.matrix-task small{display:block;color:var(--muted);margin-top:4px}.matrix-controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;align-items:center}.matrix-controls select{background:var(--card);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:8px}.matrix-empty{font-size:12px;color:var(--muted)}@media(max-width:600px){.matrix-grid{gap:7px;padding:8px}.matrix-quadrant{padding:8px}.matrix-quadrant h3{font-size:15px}.matrix-task{font-size:13px;padding:7px}}[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div id="authPage" class="auth-page">
@@ -214,9 +215,11 @@
     <button class="chip" data-filter="today">Today</button>
     <button class="chip" data-filter="dueSoon">Due Soon</button>
     <button class="chip" data-filter="overdue">Overdue</button>
+    <button class="chip" data-filter="matrix">Matrix</button>
   </div>
 
-  <section class="section">
+  <section class="section" id="matrixSection" hidden><div class="section-head"><h2>Priority Matrix</h2><span id="matrixCount"></span></div><div class="matrix-controls"><label for="matrixCategory">Category</label><select id="matrixCategory"><option value="all">All categories</option><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select><label for="matrixUrgency">Urgent within</label><select id="matrixUrgency"><option value="0">Today</option><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></div><div id="matrixGrid" class="matrix-grid"></div></section>
+  <section class="section" id="pendingSection">
     <div class="section-head"><h2>My Pending Tasks</h2><span id="pendingLabel"></span></div>
     <div class="desktop-table">
       <table>
@@ -227,7 +230,7 @@
     <div class="mobile-cards" id="mobilePending"></div>
   </section>
 
-  <section class="section">
+  <section class="section" id="completedSection">
     <div class="section-head"><h2>My Completed Tasks</h2><span id="completedLabel"></span></div>
     <div id="completedList" class="completed-list"></div>
   </section>
@@ -298,6 +301,7 @@
         <div class="field full"><label>Description / Notes</label><textarea id="taskNotes" placeholder="Optional task details"></textarea></div>
         <div class="field"><label>Type</label><select id="taskType"><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select></div>
         <div class="field"><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Critical</option><option>Low</option></select></div>
+        <div class="field"><label for="taskImportance">Matrix importance</label><select id="taskImportance"><option value="auto">Automatic (by priority)</option><option value="yes">Important</option><option value="no">Not important</option></select></div>
         <div class="field"><label>Status</label><select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Postponed</option><option>Redo</option><option>Completed</option><option>Cancelled</option></select></div>
         <div class="field"><label>Start date</label><input type="date" id="taskStart" /></div>
         <div class="field"><label>Reminder date</label><input type="date" id="taskReminderDate" /></div>
@@ -708,6 +712,7 @@ function rowToTask(r){
     notes:r.description||'',
     type:r.task_type||'Other',
     priority:r.priority||'Normal',
+    matrixImportant:r.matrix_important??null,
     status:r.status||'Pending',
     start:r.start_date||'',
     reminderDate:r.reminder_date||'',
@@ -732,6 +737,7 @@ function taskToRow(t){
     description:t.notes||null,
     task_type:t.type,
     priority:t.priority,
+    matrix_important:t.matrixImportant??null,
     status:t.status,
     start_date:t.start||null,
     reminder_date:t.reminderDate||null,
@@ -803,11 +809,43 @@ async function deleteTaskRemote(id){
   if(!res.ok)throw new Error(await res.text());
 }
 
+function matrixQuadrant(t,threshold){
+  const important=t.matrixImportant??['High','Critical'].includes(t.priority);
+  const urgent=!!t.deadline&&daysUntil(t.deadline)<=threshold;
+  return important?(urgent?0:1):(urgent?2:3);
+}
+function renderMatrix(pending){
+  const category=document.getElementById('matrixCategory').value;
+  const threshold=Number(document.getElementById('matrixUrgency').value);
+  const shown=pending.filter(t=>category==='all'||t.type===category);
+  const groups=[[],[],[],[]];
+  shown.forEach(t=>groups[matrixQuadrant(t,threshold)].push(t));
+  const defs=[['Do First','Urgent & important','var(--red)'],['Schedule','Not urgent & important','var(--accent)'],['Delegate','Urgent & not important','var(--orange)'],['Eliminate','Not urgent & not important','var(--muted)']];
+  document.getElementById('matrixCount').textContent=shown.length+' tasks';
+  const grid=document.getElementById('matrixGrid');grid.replaceChildren();
+  defs.forEach((def,i)=>{
+    const q=document.createElement('div');q.className='matrix-quadrant';q.style.setProperty('--q',def[2]);
+    const h=document.createElement('h3');h.textContent=(i+1)+' — '+def[0]+' ('+groups[i].length+')';q.append(h);
+    const sub=document.createElement('div');sub.className='matrix-sub';sub.textContent=def[1];q.append(sub);
+    groups[i].sort((a,b)=>(a.deadline||'9999').localeCompare(b.deadline||'9999')).forEach(t=>{
+      const b=document.createElement('button');b.type='button';b.className='matrix-task';b.onclick=()=>editTask(t.id);
+      const title=document.createElement('strong');title.textContent=t.name;b.append(title);
+      const meta=document.createElement('small');meta.textContent=t.type+' · '+t.priority+' · '+(t.deadline?dueInfo(t).text:'No deadline');b.append(meta);q.append(b);
+    });
+    if(!groups[i].length){const e=document.createElement('div');e.className='matrix-empty';e.textContent='No tasks';q.append(e);}
+    grid.append(q);
+  });
+}
 function render(){
   const pending=tasks.filter(t=>!isDone(t)); const completed=tasks.filter(t=>isDone(t));
   document.getElementById('pendingCount').textContent=pending.length;
   document.getElementById('dueSoonCount').textContent=pending.filter(isDueSoon).length;
   document.getElementById('overdueCount').textContent=pending.filter(t=>daysUntil(t.deadline)<0).length;
+  const matrix=currentFilter==='matrix';
+  document.getElementById('matrixSection').hidden=!matrix;
+  document.getElementById('pendingSection').hidden=matrix;
+  document.getElementById('completedSection').hidden=matrix;
+  if(matrix){renderMatrix(pending);return;}
   let shown=pending.filter(matchesFilter);
   if(currentFilter==='all'){
     if(allTaskSort==='priority'){
@@ -887,6 +925,7 @@ function editTask(id){
   document.getElementById('taskNotes').value=t.notes||'';
   document.getElementById('taskType').value=t.type;
   document.getElementById('taskPriority').value=t.priority;
+  document.getElementById('taskImportance').value=t.matrixImportant==null?'auto':t.matrixImportant?'yes':'no';
   document.getElementById('taskStatus').value=t.status;
   document.getElementById('taskStart').value=t.start||'';
   document.getElementById('taskReminderDate').value=t.reminderDate||'';
@@ -1008,7 +1047,7 @@ document.getElementById('taskForm').addEventListener('submit',async e=>{
   const id=document.getElementById('taskId').value||crypto.randomUUID();
   const existing=tasks.find(t=>t.id===id);
   const status=document.getElementById('taskStatus').value;
-  const obj={id,name:document.getElementById('taskName').value.trim(),notes:document.getElementById('taskNotes').value.trim(),type:document.getElementById('taskType').value,priority:document.getElementById('taskPriority').value,status,start:document.getElementById('taskStart').value,reminderDate:document.getElementById('taskReminderDate').value,reminderTime:document.getElementById('taskReminderTime').value,deadline:document.getElementById('taskDeadline').value,deadlineTime:document.getElementById('taskDeadlineTime').value,createdAt:existing?.createdAt||new Date().toISOString(),completedAt:existing?.completedAt||'',reminderSent:existing?.reminderSent||false,dueTodaySent:existing?.dueTodaySent||false,continuousRemindersEnabled:repeatEnabled,continuousReminderIntervalDays:repeatInterval||1,continuousReminderTime:document.getElementById('taskReminderTime').value||'09:00',continuousReminderNextDate:existing?.continuousReminderNextDate||''};
+  const obj={id,name:document.getElementById('taskName').value.trim(),notes:document.getElementById('taskNotes').value.trim(),type:document.getElementById('taskType').value,priority:document.getElementById('taskPriority').value,matrixImportant:document.getElementById('taskImportance').value==='auto'?null:document.getElementById('taskImportance').value==='yes',status,start:document.getElementById('taskStart').value,reminderDate:document.getElementById('taskReminderDate').value,reminderTime:document.getElementById('taskReminderTime').value,deadline:document.getElementById('taskDeadline').value,deadlineTime:document.getElementById('taskDeadlineTime').value,createdAt:existing?.createdAt||new Date().toISOString(),completedAt:existing?.completedAt||'',reminderSent:existing?.reminderSent||false,dueTodaySent:existing?.dueTodaySent||false,continuousRemindersEnabled:repeatEnabled,continuousReminderIntervalDays:repeatInterval||1,continuousReminderTime:document.getElementById('taskReminderTime').value||'09:00',continuousReminderNextDate:existing?.continuousReminderNextDate||''};
   if(!existing || existing.reminderDate!==obj.reminderDate || existing.reminderTime!==obj.reminderTime)obj.reminderSent=false;
   if(!existing || existing.deadline!==obj.deadline || existing.deadlineTime!==obj.deadlineTime)obj.dueTodaySent=false;
   const repeatScheduleChanged=!existing ||
@@ -1039,6 +1078,10 @@ document.getElementById('taskForm').addEventListener('submit',async e=>{
 
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]'); if(!b)return; currentFilter=b.dataset.filter; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b)); render()});
 
+document.getElementById('matrixCategory').addEventListener('change',render);
+document.getElementById('matrixUrgency').addEventListener('change',render);
+window.addEventListener('focus',()=>{if(currentFilter==='matrix')render();});
+setInterval(()=>{if(currentFilter==='matrix')render();},60000);
 initializeAuth();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
 </script>
