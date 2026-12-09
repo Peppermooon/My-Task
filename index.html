@@ -157,6 +157,36 @@
     .auth-page{overscroll-behavior:none;padding-top:calc(20px + env(safe-area-inset-top,0px));
       padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   .matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}.matrix-quadrant{border:1px solid var(--line);border-top:4px solid var(--q);border-radius:12px;padding:12px;min-width:0;background:var(--card)}.matrix-quadrant h3{margin:0;color:var(--q);font-size:17px}.matrix-sub{color:var(--muted);font-size:12px;margin:5px 0 12px}.matrix-task{display:block;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:7px;cursor:pointer;overflow-wrap:anywhere;font:inherit}.matrix-task small{display:block;color:var(--muted);margin-top:4px}.matrix-controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;align-items:center}.matrix-controls select{background:var(--card);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:8px}.matrix-empty{font-size:12px;color:var(--muted)}@media(max-width:600px){.matrix-grid{gap:7px;padding:8px}.matrix-quadrant{padding:8px}.matrix-quadrant h3{font-size:15px}.matrix-task{font-size:13px;padding:7px}}[hidden]{display:none!important}
+ 
+#quickDialog{background:var(--card);color:var(--text);width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 16px)}
+#quickForm{display:flex;flex-direction:column;max-height:calc(100dvh - 16px);min-height:0}
+#quickForm .modal-body{padding:12px 16px;touch-action:pan-y}
+#quickForm .modal-head,#quickForm .modal-foot{padding:12px 16px;background:var(--card)}
+#quickForm .field input,#quickForm .field select{background:var(--bg);color:var(--text);border-color:var(--line)}
+.quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.quick-month{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.quick-month button,.quick-calendar button,.quick-time button,.quick-shortcuts button{border:0;background:transparent;color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation}
+.quick-month button{font-size:24px;padding:3px 14px}
+.quick-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.quick-calendar span{font-size:12px;color:var(--muted);padding:5px 0}
+.quick-calendar button{min-height:34px;border-radius:50%;font-weight:600;aspect-ratio:1;max-height:43px;width:100%;max-width:43px;justify-self:center}
+.quick-calendar button.selected{background:var(--accent);color:white}
+.quick-calendar button.today:not(.selected){box-shadow:inset 0 0 0 1px var(--accent)}
+.quick-calendar button:disabled{opacity:.3;cursor:default}
+.quick-shortcuts{display:flex;gap:8px;margin-top:8px}
+.quick-shortcuts button{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px}
+.quick-time{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:6px}
+.quick-time-unit{display:grid;justify-items:center;gap:2px}
+.quick-time-unit button{font-size:18px;line-height:1;padding:3px 12px}
+.quick-time-unit input{width:55px;text-align:center;font:inherit;font-size:23px;font-weight:700;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px;appearance:textfield}
+.quick-time-unit input::-webkit-inner-spin-button,.quick-time-unit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.quick-period{display:grid;gap:4px;margin-left:5px}
+.quick-period button{border-radius:7px;padding:5px 9px;font-size:13px}
+.quick-period button[aria-pressed=true]{background:var(--accent);color:white}
+.quick-summary{font-size:13px;color:var(--muted);margin:8px 0 0}
+.quick-tag{font-size:11px;color:var(--muted);font-weight:600}
+@media(max-width:850px){.topbar{flex-wrap:wrap;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-start}.top-actions .quick-add{padding:10px 12px;white-space:nowrap}}
+@media(max-width:480px){#quickDialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm{max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -200,6 +230,7 @@
     <div class="top-actions">
       <button id="enableNotificationsBtn" class="btn notify-btn" type="button" onclick="enablePushNotifications()">🔔 Enable Notifications</button>
       <button class="btn settings-btn" type="button" onclick="openSettings()" aria-label="Settings" title="Settings">⚙</button>
+      <button class="btn btn-light quick-add" type="button" onclick="openQuickReminder()">🔔 Quick Reminder</button>
       <button class="btn btn-primary" onclick="openTaskModal()">＋ Add Task</button>
     </div>
   </div>
@@ -216,6 +247,7 @@
     <button class="chip" data-filter="dueSoon">Due Soon</button>
     <button class="chip" data-filter="overdue">Overdue</button>
     <button class="chip" data-filter="matrix">Matrix</button>
+    <button class="chip" data-filter="reminders">Reminders</button>
   </div>
 
   <section class="section" id="matrixSection" hidden><div class="section-head"><h2>Priority Matrix</h2><span id="matrixCount"></span></div><div class="matrix-controls"><label for="matrixCategory">Category</label><select id="matrixCategory"><option value="all">All categories</option><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select><label for="matrixUrgency">Urgent within</label><select id="matrixUrgency"><option value="0">Today</option><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></div><div id="matrixGrid" class="matrix-grid"></div></section>
@@ -329,6 +361,32 @@
   </form>
 </dialog>
 
+<dialog id="quickDialog" aria-labelledby="quickTitle">
+<form id="quickForm">
+<div class="modal-head"><h3 id="quickTitle">Quick Reminder</h3><button type="button" class="icon-btn" onclick="document.getElementById('quickDialog').close()" aria-label="Close">✕</button></div>
+<div class="modal-body">
+<input type="hidden" id="quickId">
+<div class="field"><label for="quickName">Reminder name *</label><input id="quickName" required placeholder="What should I remember?"></div>
+<div class="quick-fields">
+<div class="field"><label for="quickCategory">Category</label><select id="quickCategory"><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select></div>
+<div class="field"><label for="quickPriority">Priority</label><select id="quickPriority"><option>Normal</option><option>High</option><option>Critical</option><option>Low</option></select></div>
+</div>
+<div class="quick-month"><button type="button" onclick="quickMoveMonth(-1)" aria-label="Previous month">‹</button><strong id="quickMonth"></strong><button type="button" onclick="quickMoveMonth(1)" aria-label="Next month">›</button></div>
+<div class="quick-calendar" id="quickCalendar"></div>
+<div class="quick-shortcuts"><button type="button" onclick="quickShortcut(0)">Today</button><button type="button" onclick="quickShortcut(1)">Tomorrow</button></div>
+<div style="margin-top:12px;font-size:13px;font-weight:800">Reminder time</div>
+<div class="quick-time">
+<div class="quick-time-unit"><button type="button" onclick="quickStep('hour',1)" aria-label="Increase hour">▲</button><input id="quickHour" type="number" inputmode="numeric" min="1" max="12" required aria-label="Hour"><button type="button" onclick="quickStep('hour',-1)" aria-label="Decrease hour">▼</button></div>
+<strong>:</strong>
+<div class="quick-time-unit"><button type="button" onclick="quickStep('minute',1)" aria-label="Increase minute">▲</button><input id="quickMinute" type="number" inputmode="numeric" min="0" max="59" required aria-label="Minute"><button type="button" onclick="quickStep('minute',-1)" aria-label="Decrease minute">▼</button></div>
+<div class="quick-period"><button type="button" id="quickAM" onclick="quickSetPeriod('AM')">AM</button><button type="button" id="quickPM" onclick="quickSetPeriod('PM')">PM</button></div>
+</div>
+<div id="quickSummary" class="quick-summary" aria-live="polite"></div>
+<div class="hint">One-time notification · Sri Lanka time · No deadline</div>
+</div>
+<div class="modal-foot"><button type="button" class="btn btn-light" onclick="document.getElementById('quickDialog').close()">Cancel</button><button type="submit" class="btn btn-primary">Save Reminder</button></div>
+</form>
+</dialog>
 <script>
 const SUPABASE_URL='https://hegddozeaqdztyyhsazr.supabase.co';
 const SUPABASE_KEY='sb_publishable_zss60vbps4U1fbVbqGT5IQ_oaxsbaiy';
@@ -687,10 +745,10 @@ const todayISO=()=>{const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezon
 const fmt=(s)=> s ? new Date(s+'T00:00:00').toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}) : '—';
 const esc=(s='')=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 function daysUntil(date){const a=new Date(todayISO()+'T00:00:00'); const b=new Date(date+'T00:00:00'); return Math.round((b-a)/86400000)}
-function dueInfo(t){const d=daysUntil(t.deadline); if(d<0)return {text:`Overdue by ${Math.abs(d)} day${Math.abs(d)==1?'':'s'}`,cls:'time-overdue'}; if(d===0)return{text:'Due today',cls:'time-due'}; if(d===1)return{text:'1 day left',cls:'time-urgent'}; if(d<=3)return{text:`${d} days left`,cls:'time-soon'}; return{text:`${d} days left`,cls:'time-ok'} }
+function dueInfo(t){if(!t.deadline)return {text:t.reminderSent?'Reminder processed':t.reminderDate?fmt(t.reminderDate)+(t.reminderTime?' '+t.reminderTime:''):'No deadline',cls:''};const d=daysUntil(t.deadline); if(d<0)return {text:`Overdue by ${Math.abs(d)} day${Math.abs(d)==1?'':'s'}`,cls:'time-overdue'}; if(d===0)return{text:'Due today',cls:'time-due'}; if(d===1)return{text:'1 day left',cls:'time-urgent'}; if(d<=3)return{text:`${d} days left`,cls:'time-soon'}; return{text:`${d} days left`,cls:'time-ok'} }
 function isDone(t){return t.status==='Completed'||t.status==='Cancelled'}
 function isDueSoon(t){const d=daysUntil(t.deadline); return d>=1&&d<=3}
-function matchesFilter(t){if(currentFilter==='all')return true; if(currentFilter==='today')return t.deadline===todayISO()||t.reminderDate===todayISO(); if(currentFilter==='dueSoon')return isDueSoon(t); if(currentFilter==='overdue')return daysUntil(t.deadline)<0; return true}
+function matchesFilter(t){if(currentFilter==='reminders')return !t.deadline&&!!t.reminderDate;if(currentFilter==='all')return true; if(currentFilter==='today')return t.deadline===todayISO()||t.reminderDate===todayISO(); if(currentFilter==='dueSoon')return isDueSoon(t); if(currentFilter==='overdue')return daysUntil(t.deadline)<0; return true}
 function typeClass(type){return 'type-'+String(type||'other').toLowerCase()}
 function prioClass(p){return 'prio-'+String(p||'normal').toLowerCase()}
 
@@ -814,7 +872,7 @@ function matrixQuadrant(t,threshold){
 function renderMatrix(pending){
   const category=document.getElementById('matrixCategory').value;
   const threshold=Number(document.getElementById('matrixUrgency').value);
-  const shown=pending.filter(t=>category==='all'||t.type===category);
+  const shown=pending.filter(t=>t.deadline&&(category==='all'||t.type===category));
   const groups=[[],[],[],[]];
   shown.forEach(t=>groups[matrixQuadrant(t,threshold)].push(t));
   const defs=[['Do First','Urgent & important','var(--red)'],['Schedule','Not urgent & important','var(--accent)'],['Delegate','Urgent & not important','var(--orange)'],['Eliminate','Not urgent & not important','var(--muted)']];
@@ -852,7 +910,7 @@ function render(){
       shown.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
     }
   }else{
-    shown.sort((a,b)=>a.deadline.localeCompare(b.deadline));
+    shown.sort((a,b)=>(a.deadline||a.reminderDate||'').localeCompare(b.deadline||b.reminderDate||'')||(a.reminderTime||'').localeCompare(b.reminderTime||''));
   }
   const priorityHeader=document.getElementById('priorityHeader');
   const priorityIndicator=document.getElementById('prioritySortIndicator');
@@ -868,7 +926,7 @@ function render(){
   shown.forEach(t=>{
     const due=dueInfo(t);
     body.insertAdjacentHTML('beforeend',`<tr>
-      <td><div class="task-title">${esc(t.name)}</div><div class="task-note">${esc(t.notes||'')}</div></td>
+      <td><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}<div class="task-note">${esc(t.notes||'')}</div></td>
       <td><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span></td>
       <td><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></td>
       <td><select class="status" onchange="changeStatus('${t.id}',this.value)">${['Pending','In Progress','Postponed','Redo','Completed','Cancelled'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
@@ -878,7 +936,7 @@ function render(){
     const isOpen=expandedTaskId===t.id;
     mob.insertAdjacentHTML('beforeend',`<div class="task-card ${isOpen?'open':''}" data-task-id="${t.id}">
       <div class="task-summary" onclick="toggleTaskDetails('${t.id}')">
-        <div class="row"><div><div class="task-title">${esc(t.name)}</div></div><div class="${due.cls}">${due.text}</div></div>
+        <div class="row"><div><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}</div><div class="${due.cls}">${due.text}</div></div>
         <div class="meta"><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></div>
       </div>
       <div class="task-details">
@@ -891,7 +949,7 @@ function render(){
 
   const cl=document.getElementById('completedList'); cl.innerHTML='';
   if(!completed.length){cl.innerHTML='<div class="empty">No completed tasks yet.</div>'}
-  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><div class="left"><div class="task-title">${esc(t.name)}</div><div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
+  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><div class="left"><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}<div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
 }
 
 function toggleTaskDetails(id){
@@ -899,6 +957,58 @@ function toggleTaskDetails(id){
   render();
 }
 
+let quickDate='',quickMonthDate=null,quickPeriod='AM';
+const qEl=id=>document.getElementById(id);
+function quickNow(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const p=k=>parts.find(x=>x.type===k).value;
+  return p('year')+'-'+p('month')+'-'+p('day')+'T'+p('hour')+':'+p('minute');
+}
+function quickISO(d){return d.toISOString().slice(0,10);}
+function quickSelectDate(date){quickDate=date;quickMonthDate=new Date(date.slice(0,7)+'-01T00:00:00Z');quickRenderCalendar();}
+function quickShortcut(days){const d=new Date(quickNow().slice(0,10)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days);quickSelectDate(quickISO(d));}
+function quickMoveMonth(delta){quickMonthDate.setUTCMonth(quickMonthDate.getUTCMonth()+delta);quickRenderCalendar();}
+function quickRenderCalendar(){
+  qEl('quickMonth').textContent=quickMonthDate.toLocaleDateString(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
+  const grid=qEl('quickCalendar');grid.replaceChildren();
+  ['S','M','T','W','T','F','S'].forEach(x=>{const el=document.createElement('span');el.textContent=x;grid.append(el);});
+  const y=quickMonthDate.getUTCFullYear(),m=quickMonthDate.getUTCMonth();
+  for(let i=0;i<quickMonthDate.getUTCDay();i++)grid.append(document.createElement('span'));
+  const count=new Date(Date.UTC(y,m+1,0)).getUTCDate(),today=quickNow().slice(0,10);
+  for(let day=1;day<=count;day++){
+    const date=quickISO(new Date(Date.UTC(y,m,day))),b=document.createElement('button');b.type='button';b.textContent=day;
+    b.classList.toggle('selected',date===quickDate);b.classList.toggle('today',date===today);b.setAttribute('aria-pressed',String(date===quickDate));b.setAttribute('aria-label',fmt(date));
+    b.disabled=date<today&&date!==quickDate;b.onclick=()=>quickSelectDate(date);grid.append(b);
+  }
+  quickUpdateSummary();
+}
+function quickSetPeriod(p){quickPeriod=p;qEl('quickAM').setAttribute('aria-pressed',String(p==='AM'));qEl('quickPM').setAttribute('aria-pressed',String(p==='PM'));quickUpdateSummary();}
+function quickStep(unit,delta){const el=qEl(unit==='hour'?'quickHour':'quickMinute');const n=Number(el.value)||0;el.value=unit==='hour'?String(((n-1+delta+12)%12)+1):String((n+delta+60)%60).padStart(2,'0');quickUpdateSummary();}
+function quickTimeValue(){const h=Number(qEl('quickHour').value),m=Number(qEl('quickMinute').value);if(!qEl('quickHour').value||!qEl('quickMinute').value||!Number.isInteger(h)||!Number.isInteger(m)||h<1||h>12||m<0||m>59)return '';return String(h%12+(quickPeriod==='PM'?12:0)).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function quickUpdateSummary(){const time=quickTimeValue();qEl('quickSummary').textContent=quickDate&&time?fmt(quickDate)+' · '+qEl('quickHour').value+':'+String(Number(qEl('quickMinute').value)).padStart(2,'0')+' '+quickPeriod:'Select date and time';}
+function openQuickReminder(t=null){
+  if(!currentUser)return;
+  qEl('quickForm').reset();qEl('quickId').value=t?.id||'';qEl('quickTitle').textContent=t?'Edit Quick Reminder':'Quick Reminder';
+  qEl('quickName').value=t?.name||'';qEl('quickCategory').value=t?.type||'Other';qEl('quickPriority').value=t?.priority||'Normal';
+  const next=new Date(quickNow()+':00Z');next.setUTCMinutes(next.getUTCMinutes()+5);
+  const iso=next.toISOString(),time=t?.reminderTime||iso.slice(11,16),h=Number(time.slice(0,2));
+  qEl('quickHour').value=String(h%12||12);qEl('quickMinute').value=time.slice(3,5);quickSetPeriod(h>=12?'PM':'AM');quickSelectDate(t?.reminderDate||iso.slice(0,10));
+  document.body.classList.add('modal-open');qEl('quickDialog').showModal();
+}
+qEl('quickDialog').addEventListener('close',()=>document.body.classList.remove('modal-open'));
+['quickHour','quickMinute'].forEach(id=>qEl(id).addEventListener('input',quickUpdateSummary));
+qEl('quickForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser)return;
+  const existing=tasks.find(t=>t.id===qEl('quickId').value),time=quickTimeValue(),name=qEl('quickName').value.trim();
+  if(!name||!time||!quickDate){alert('Enter a reminder name, date and time.');return;}
+  const changed=!existing||existing.reminderDate!==quickDate||existing.reminderTime!==time;
+  if(changed&&quickDate+'T'+time<=quickNow()){alert('Choose a future reminder date and time.');return;}
+  const obj={...existing,id:existing?.id||crypto.randomUUID(),name,notes:existing?.notes||'',type:qEl('quickCategory').value,priority:qEl('quickPriority').value,status:existing?.status||'Pending',start:existing?.start||quickNow().slice(0,10),deadline:'',reminderDate:quickDate,reminderTime:time,reminderSent:changed?false:existing.reminderSent,dueTodaySent:false,continuousRemindersEnabled:false,continuousReminderNextDate:'',createdAt:existing?.createdAt||new Date().toISOString()};
+  const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Saving…';
+  try{const saved=existing?await updateTaskRemote(obj):await insertTask(obj);if(existing)Object.assign(existing,saved);else tasks.push(saved);cacheTasks();render();qEl('quickDialog').close();}
+  catch(err){console.error(err);alert('Could not save the reminder. Please try again.');}
+  finally{btn.disabled=false;btn.textContent='Save Reminder';}
+});
 function openTaskModal(){
   if(!currentUser)return;
   document.getElementById('modalTitle').textContent='Add Task';
@@ -916,6 +1026,7 @@ function closeTaskModal(){document.getElementById('taskDialog').close(); documen
 function editTask(id){
   if(!currentUser)return;
   const t=tasks.find(x=>x.id===id); if(!t)return;
+  if(!t.deadline&&t.reminderDate){openQuickReminder(t);return;}
   document.getElementById('modalTitle').textContent='Edit Task';
   document.getElementById('taskId').value=t.id;
   document.getElementById('taskName').value=t.name;
