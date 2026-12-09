@@ -74,13 +74,14 @@ Deno.serve(async () => {
       title: string,
       message: string,
       priority: string,
+      quickReminder = false,
     ) {
       const notificationTitle =
         priority === "Critical"
-          ? "🚨 CRITICAL TASK"
+          ? (quickReminder ? "🚨 CRITICAL REMINDER" : "🚨 CRITICAL TASK")
           : priority === "High"
-            ? "⚠️ HIGH PRIORITY"
-            : title;
+            ? (quickReminder ? "⚠️ HIGH PRIORITY REMINDER" : "⚠️ HIGH PRIORITY")
+            : quickReminder ? "🔔 QUICK REMINDER" : title;
 
       const response = await fetch(
         "https://api.onesignal.com/notifications",
@@ -164,6 +165,7 @@ Deno.serve(async () => {
             "Task Reminder",
             task.task_name,
             priority,
+            !task.deadline_date,
           );
 
           if (push.sent || push.noRecipient) {
