@@ -187,6 +187,7 @@
 .quick-tag{font-size:11px;color:var(--muted);font-weight:600}
 @media(max-width:850px){.topbar{flex-wrap:wrap;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-start}.top-actions .quick-add{padding:10px 12px;white-space:nowrap}}
 @media(max-width:480px){#quickDialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm{max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+.top-actions .quick-add,.top-actions .task-add{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:44px;min-width:130px;padding:0 12px;font-size:14px;white-space:nowrap;box-sizing:border-box}.top-actions .quick-add{background:var(--card);color:#2563eb;border:1px solid var(--line)}.top-actions .quick-add svg,.top-actions .task-add svg{width:18px;height:18px;flex:none}.quick-tag{display:flex;align-items:center;gap:4px}.quick-tag .reminder-bell{width:14px;height:14px;color:#2563eb;flex:none}.top-actions .settings-btn{margin-left:auto;flex:none}@media(max-width:850px){.top-actions{width:100%;gap:8px;display:flex;flex-wrap:wrap}.top-actions .quick-add,.top-actions .task-add{flex:1;min-width:0;padding:0 8px}.top-actions .notify-btn{flex-basis:100%}.top-actions .settings-btn{margin-left:0}}[data-theme="dark"] .top-actions .quick-add,[data-theme="dark"] .quick-tag .reminder-bell{color:#60a5fa}
 </style>
 </head>
 <body>
@@ -229,9 +230,9 @@
     </div>
     <div class="top-actions">
       <button id="enableNotificationsBtn" class="btn notify-btn" type="button" onclick="enablePushNotifications()">🔔 Enable Notifications</button>
+      <button class="btn quick-add" type="button" onclick="openQuickReminder()"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</button>
+      <button class="btn btn-primary task-add" onclick="openTaskModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Task</button>
       <button class="btn settings-btn" type="button" onclick="openSettings()" aria-label="Settings" title="Settings">⚙</button>
-      <button class="btn btn-light quick-add" type="button" onclick="openQuickReminder()">🔔 Quick Reminder</button>
-      <button class="btn btn-primary" onclick="openTaskModal()">＋ Add Task</button>
     </div>
   </div>
 
@@ -926,7 +927,7 @@ function render(){
   shown.forEach(t=>{
     const due=dueInfo(t);
     body.insertAdjacentHTML('beforeend',`<tr>
-      <td><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}<div class="task-note">${esc(t.notes||'')}</div></td>
+      <td><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}<div class="task-note">${esc(t.notes||'')}</div></td>
       <td><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span></td>
       <td><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></td>
       <td><select class="status" onchange="changeStatus('${t.id}',this.value)">${['Pending','In Progress','Postponed','Redo','Completed','Cancelled'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
@@ -936,7 +937,7 @@ function render(){
     const isOpen=expandedTaskId===t.id;
     mob.insertAdjacentHTML('beforeend',`<div class="task-card ${isOpen?'open':''}" data-task-id="${t.id}">
       <div class="task-summary" onclick="toggleTaskDetails('${t.id}')">
-        <div class="row"><div><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}</div><div class="${due.cls}">${due.text}</div></div>
+        <div class="row"><div><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}</div><div class="${due.cls}">${due.text}</div></div>
         <div class="meta"><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></div>
       </div>
       <div class="task-details">
@@ -949,7 +950,7 @@ function render(){
 
   const cl=document.getElementById('completedList'); cl.innerHTML='';
   if(!completed.length){cl.innerHTML='<div class="empty">No completed tasks yet.</div>'}
-  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><div class="left"><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag">🔔 Quick Reminder</div>':''}<div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
+  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><div class="left"><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}<div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
 }
 
 function toggleTaskDetails(id){
