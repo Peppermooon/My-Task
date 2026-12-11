@@ -134,6 +134,27 @@ Deno.serve(async () => {
         dueToday: true,
       };
 
+      // Deadline-free constant reminders use their own interval and schedule.
+      const repeatMinutes = Number(task.quick_repeat_minutes);
+      if (!task.deadline_date && task.reminder_date && Number.isInteger(repeatMinutes) && repeatMinutes >= 1 && repeatMinutes <= 525600) {
+        const initial = Date.parse(task.reminder_date + "T" + String(task.reminder_time || "09:00:00").slice(0,5) + ":00+05:30");
+        const scheduled = task.quick_repeat_next_at ? Date.parse(task.quick_repeat_next_at) : initial;
+        const now = Date.now();
+        if (Number.isFinite(scheduled) && scheduled <= now) {
+          const push = prefs.reminder ? await sendPush(userId, "Task Reminder", task.task_name, priority, true) : null;
+          if (!prefs.reminder || push?.sent || push?.noRecipient) {
+            const interval = repeatMinutes * 60000;
+            const next = new Date(scheduled + (Math.floor((now - scheduled) / interval) + 1) * interval).toISOString();
+            let update = supabase.from("tasks").update({quick_repeat_next_at: next, reminder_sent: true}).eq("id", task.id).eq("quick_repeat_minutes", repeatMinutes).eq("reminder_date", task.reminder_date).not("status", "in", '("Completed","Cancelled")');
+            update = task.quick_repeat_next_at ? update.eq("quick_repeat_next_at", task.quick_repeat_next_at) : update.is("quick_repeat_next_at", null);
+            const {error: repeatError} = await update;
+            if (repeatError) console.error("Constant reminder schedule update failed", repeatError);
+          }
+          results.push({type:"constant_reminder",task:task.task_name,sent:push?.sent ?? false,suppressed:!prefs.reminder});
+        }
+        continue;
+      }
+
       const reminderDue =
         task.reminder_sent === false &&
         task.reminder_date &&
