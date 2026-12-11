@@ -188,6 +188,37 @@
 @media(max-width:850px){.topbar{flex-wrap:wrap;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-start}.top-actions .quick-add{padding:10px 12px;white-space:nowrap}}
 @media(max-width:480px){#quickDialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm{max-height:calc(100dvh - env(safe-area-inset-top,0px))}#quickForm .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 .top-actions .quick-add,.top-actions .task-add{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:44px;min-width:130px;padding:0 12px;font-size:14px;white-space:nowrap;box-sizing:border-box}.top-actions .quick-add{background:var(--card);color:#2563eb;border:1px solid var(--line)}.top-actions .quick-add svg,.top-actions .task-add svg{width:18px;height:18px;flex:none}.quick-tag{display:flex;align-items:center;gap:4px}.quick-tag .reminder-bell{width:14px;height:14px;color:#2563eb;flex:none}.top-actions .settings-btn{margin-left:auto;flex:none}@media(max-width:850px){.top-actions{width:100%;gap:8px;display:flex;flex-wrap:wrap}.top-actions .quick-add,.top-actions .task-add{flex:1;min-width:0;padding:0 8px}.top-actions .notify-btn{flex-basis:100%}.top-actions .settings-btn{margin-left:0}}[data-theme="dark"] .top-actions .quick-add,[data-theme="dark"] .quick-tag .reminder-bell{color:#60a5fa}
+
+/* Compact reminder layout: repeat controls stay outside the scrollable body. */
+#quickDialog{width:min(700px,calc(100vw - 24px))}
+#quickForm .modal-head,#quickForm .modal-foot{padding:8px 14px}
+#quickForm .modal-body{padding:8px 14px;min-height:0}
+#quickForm .field{gap:3px}
+#quickForm .field input,#quickForm .field select{padding:6px 9px;min-height:34px;font-size:16px;box-sizing:border-box}
+#quickForm .quick-fields{margin:6px 0;gap:8px}
+#quickForm .quick-month{margin:2px 0}
+#quickForm .quick-month button{padding:0 12px;line-height:1.3}
+#quickForm .quick-calendar{gap:1px}
+#quickForm .quick-calendar span{padding:2px 0}
+#quickForm .quick-calendar button{min-height:0;height:32px;max-height:none;width:32px;max-width:100%;aspect-ratio:auto;font-size:14px}
+#quickForm .quick-shortcuts{margin-top:4px;gap:6px}
+#quickForm .quick-shortcuts button{padding:4px 10px}
+.quick-schedule{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.quick-time-label{font-size:13px;font-weight:800;margin:4px 0}
+#quickForm .quick-time{margin:3px 0;padding:3px 6px;gap:6px}
+#quickForm .quick-time-unit{gap:0}
+#quickForm .quick-time-unit button{font-size:14px;padding:2px 10px;min-height:22px}
+#quickForm .quick-time-unit input{font-size:20px;padding:2px;width:48px}
+#quickForm .quick-period{gap:2px}
+#quickForm .quick-summary{margin:4px 0 0;font-size:12px;text-align:center}
+.quick-repeat-panel{flex:0 0 auto;padding:7px 14px;border-top:1px solid var(--line);background:var(--card)}
+.quick-repeat-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:26px}
+.quick-repeat-label input{width:18px;height:18px;accent-color:var(--accent)}
+#quickRepeatFields:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+#quickRepeatFields>label{font-size:12px;white-space:nowrap}
+#quickRepeatFields .quick-fields{margin:3px 0 0;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+@media(max-width:600px){#quickDialog{width:100%;max-width:100%;margin:auto auto 0;border-radius:20px 20px 0 0}.quick-schedule{grid-template-columns:1fr;gap:4px}.quick-time-label{margin:2px 0}.quick-date-panel .quick-shortcuts{justify-content:center}#quickForm .modal-foot{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+@media(max-height:700px) and (max-width:600px){#quickForm .quick-calendar button{height:27px;width:30px}#quickForm .modal-body{padding-top:5px;padding-bottom:5px}#quickForm .quick-time-unit button{min-height:18px;padding:1px 10px}#quickForm .quick-fields{margin:4px 0}#quickForm .quick-summary{margin-top:2px}}
 </style>
 </head>
 <body>
@@ -372,10 +403,10 @@
 <div class="field"><label for="quickCategory">Category</label><select id="quickCategory"><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select></div>
 <div class="field"><label for="quickPriority">Priority</label><select id="quickPriority"><option>Normal</option><option>High</option><option>Critical</option><option>Low</option></select></div>
 </div>
-<div class="quick-month"><button type="button" onclick="quickMoveMonth(-1)" aria-label="Previous month">‹</button><strong id="quickMonth"></strong><button type="button" onclick="quickMoveMonth(1)" aria-label="Next month">›</button></div>
+<div class="quick-schedule"><div class="quick-date-panel"><div class="quick-month"><button type="button" onclick="quickMoveMonth(-1)" aria-label="Previous month">‹</button><strong id="quickMonth"></strong><button type="button" onclick="quickMoveMonth(1)" aria-label="Next month">›</button></div>
 <div class="quick-calendar" id="quickCalendar"></div>
 <div class="quick-shortcuts"><button type="button" onclick="quickShortcut(0)">Today</button><button type="button" onclick="quickShortcut(1)">Tomorrow</button></div>
-<div style="margin-top:12px;font-size:13px;font-weight:800">Reminder time</div>
+</div><div class="quick-clock-panel"><div class="quick-time-label">Reminder time</div>
 <div class="quick-time">
 <div class="quick-time-unit"><button type="button" onclick="quickStep('hour',1)" aria-label="Increase hour">▲</button><input id="quickHour" type="number" inputmode="numeric" min="1" max="12" required aria-label="Hour"><button type="button" onclick="quickStep('hour',-1)" aria-label="Decrease hour">▼</button></div>
 <strong>:</strong>
@@ -383,8 +414,7 @@
 <div class="quick-period"><button type="button" id="quickAM" onclick="quickSetPeriod('AM')">AM</button><button type="button" id="quickPM" onclick="quickSetPeriod('PM')">PM</button></div>
 </div>
 <div id="quickSummary" class="quick-summary" aria-live="polite"></div>
-<div style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="quickRepeat"> Constant Reminder</label><div id="quickRepeatFields" hidden style="margin-top:8px"><label for="quickRepeatValue">Repeat every</label><div class="quick-fields"><div class="field"><input id="quickRepeatValue" type="number" inputmode="numeric" min="1" step="1" value="30" aria-label="Repeat interval"></div><div class="field"><select id="quickRepeatUnit" aria-label="Interval unit"><option value="1">Minutes</option><option value="60">Hours</option><option value="1440">Days</option></select></div></div></div></div>
-</div>
+</div></div></div><div class="quick-repeat-panel"><label class="quick-repeat-label"><input type="checkbox" id="quickRepeat"> Constant Reminder</label><div id="quickRepeatFields" hidden><label for="quickRepeatValue">Repeat every</label><div class="quick-fields"><div class="field"><input id="quickRepeatValue" type="number" inputmode="numeric" min="1" step="1" value="30" aria-label="Repeat interval"></div><div class="field"><select id="quickRepeatUnit" aria-label="Interval unit"><option value="1">Minutes</option><option value="60">Hours</option><option value="1440">Days</option></select></div></div></div></div>
 <div class="modal-foot"><button type="button" class="btn btn-light" onclick="document.getElementById('quickDialog').close()">Cancel</button><button type="submit" class="btn btn-primary">Save Reminder</button></div>
 </form>
 </dialog>
