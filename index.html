@@ -383,7 +383,7 @@
 <div class="quick-period"><button type="button" id="quickAM" onclick="quickSetPeriod('AM')">AM</button><button type="button" id="quickPM" onclick="quickSetPeriod('PM')">PM</button></div>
 </div>
 <div id="quickSummary" class="quick-summary" aria-live="polite"></div>
-<div class="hint">One-time notification · Sri Lanka time · No deadline</div>
+<div style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="quickRepeat"> Constant Reminder</label><div id="quickRepeatFields" hidden style="margin-top:8px"><label for="quickRepeatValue">Repeat every</label><div class="quick-fields"><div class="field"><input id="quickRepeatValue" type="number" inputmode="numeric" min="1" step="1" value="30" aria-label="Repeat interval"></div><div class="field"><select id="quickRepeatUnit" aria-label="Interval unit"><option value="1">Minutes</option><option value="60">Hours</option><option value="1440">Days</option></select></div></div></div></div>
 </div>
 <div class="modal-foot"><button type="button" class="btn btn-light" onclick="document.getElementById('quickDialog').close()">Cancel</button><button type="submit" class="btn btn-primary">Save Reminder</button></div>
 </form>
@@ -779,6 +779,8 @@ function rowToTask(r){
     createdAt:r.created_at||'',
     completedAt:r.completed_at||'',
     reminderSent:r.reminder_sent===true,
+    quickRepeatMinutes:r.quick_repeat_minutes??null,
+    quickRepeatNextAt:r.quick_repeat_next_at??null,
     dueTodaySent:r.due_today_sent===true,
     continuousRemindersEnabled:r.continuous_reminders_enabled===true,
     continuousReminderIntervalDays:Number(r.continuous_reminder_interval_days)||1,
@@ -802,6 +804,7 @@ function taskToRow(t){
     deadline_date:t.deadline||null,
     completed_at:t.completedAt||null,
     reminder_sent:t.reminderSent===true,
+    ...(t.quickRepeatMinutes!==undefined?{quick_repeat_minutes:t.quickRepeatMinutes,quick_repeat_next_at:t.quickRepeatNextAt??null}:{}),
     due_today_sent:t.dueTodaySent===true,
     continuous_reminders_enabled:t.continuousRemindersEnabled===true,
     continuous_reminder_interval_days:t.continuousRemindersEnabled ? Number(t.continuousReminderIntervalDays)||1 : null,
@@ -991,11 +994,15 @@ function openQuickReminder(t=null){
   if(!currentUser)return;
   qEl('quickForm').reset();qEl('quickId').value=t?.id||'';qEl('quickTitle').textContent=t?'Edit Quick Reminder':'Quick Reminder';
   qEl('quickName').value=t?.name||'';qEl('quickCategory').value=t?.type||'Other';qEl('quickPriority').value=t?.priority||'Normal';
+  const repeat=t?.quickRepeatMinutes||0,unit=repeat&&repeat%1440===0?1440:repeat&&repeat%60===0?60:1;
+  qEl('quickRepeat').checked=repeat>0;qEl('quickRepeatUnit').value=String(unit);qEl('quickRepeatValue').value=repeat?String(repeat/unit):'30';quickRepeatVisibility();
   const next=new Date(quickNow()+':00Z');next.setUTCMinutes(next.getUTCMinutes()+5);
   const iso=next.toISOString(),time=t?.reminderTime||iso.slice(11,16),h=Number(time.slice(0,2));
   qEl('quickHour').value=String(h%12||12);qEl('quickMinute').value=time.slice(3,5);quickSetPeriod(h>=12?'PM':'AM');quickSelectDate(t?.reminderDate||iso.slice(0,10));
   document.body.classList.add('modal-open');qEl('quickDialog').showModal();
 }
+function quickRepeatVisibility(){const on=qEl('quickRepeat').checked;qEl('quickRepeatFields').hidden=!on;qEl('quickRepeatValue').disabled=!on;qEl('quickRepeatValue').required=on;qEl('quickRepeatUnit').disabled=!on;}
+qEl('quickRepeat').addEventListener('change',quickRepeatVisibility);
 qEl('quickDialog').addEventListener('close',()=>document.body.classList.remove('modal-open'));
 ['quickHour','quickMinute'].forEach(id=>qEl(id).addEventListener('input',quickUpdateSummary));
 qEl('quickForm').addEventListener('submit',async e=>{
@@ -1004,7 +1011,12 @@ qEl('quickForm').addEventListener('submit',async e=>{
   if(!name||!time||!quickDate){alert('Enter a reminder name, date and time.');return;}
   const changed=!existing||existing.reminderDate!==quickDate||existing.reminderTime!==time;
   if(changed&&quickDate+'T'+time<=quickNow()){alert('Choose a future reminder date and time.');return;}
-  const obj={...existing,id:existing?.id||crypto.randomUUID(),name,notes:existing?.notes||'',type:qEl('quickCategory').value,priority:qEl('quickPriority').value,status:existing?.status||'Pending',start:existing?.start||quickNow().slice(0,10),deadline:'',reminderDate:quickDate,reminderTime:time,reminderSent:changed?false:existing.reminderSent,dueTodaySent:false,continuousRemindersEnabled:false,continuousReminderNextDate:'',createdAt:existing?.createdAt||new Date().toISOString()};
+  const repeatValue=Number(qEl('quickRepeatValue').value),repeatMinutes=qEl('quickRepeat').checked?repeatValue*Number(qEl('quickRepeatUnit').value):null;
+  if(repeatMinutes!==null&&(!Number.isInteger(repeatValue)||repeatValue<1||repeatMinutes>525600)){alert('Enter a positive whole-number interval of up to 365 days.');return;}
+  const repeatChanged=(existing?.quickRepeatMinutes??null)!==repeatMinutes;
+  const firstAt=Date.parse(quickDate+'T'+time+':00+05:30');
+  const nextAt=repeatMinutes===null?null:(!changed&&!repeatChanged&&existing?.quickRepeatNextAt?existing.quickRepeatNextAt:new Date(firstAt+Math.max(0,Math.floor((Date.now()-firstAt)/(repeatMinutes*60000))+1)*(repeatMinutes*60000)).toISOString());
+  const obj={...existing,quickRepeatMinutes:repeatMinutes,quickRepeatNextAt:nextAt,id:existing?.id||crypto.randomUUID(),name,notes:existing?.notes||'',type:qEl('quickCategory').value,priority:qEl('quickPriority').value,status:existing?.status||'Pending',start:existing?.start||quickNow().slice(0,10),deadline:'',reminderDate:quickDate,reminderTime:time,reminderSent:changed?false:existing.reminderSent,dueTodaySent:false,continuousRemindersEnabled:false,continuousReminderNextDate:'',createdAt:existing?.createdAt||new Date().toISOString()};
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Saving…';
   try{const saved=existing?await updateTaskRemote(obj):await insertTask(obj);if(existing)Object.assign(existing,saved);else tasks.push(saved);cacheTasks();render();qEl('quickDialog').close();}
   catch(err){console.error(err);alert('Could not save the reminder. Please try again.');}
