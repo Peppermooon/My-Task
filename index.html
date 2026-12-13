@@ -326,6 +326,12 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
 #filters .chip{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #filters .chip:active,#filters .chip:hover{background:transparent!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){#iosSegmentIndicator{transition:none}}
+
+/* Keep the main tab bar accessible while Settings is open. */
+body.settings-open .app{overflow:hidden;touch-action:none}
+body.settings-open #iosNav{z-index:8001}
+#settingsPage{bottom:calc(72px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
+body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -409,7 +415,7 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
 <nav id="iosNav" aria-label="Main navigation"><div class="ios-nav-inner"><button type="button" data-page="tasks" onclick="iosNavigate('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8m2 2h4m-10 5h10"/></svg><span>Tasks</span></button><button type="button" data-page="matrix" onclick="iosNavigate('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Matrix</span></button><button type="button" data-page="reminders" onclick="iosNavigate('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Reminders</span></button><button type="button" data-page="settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg><span>Settings</span></button></div></nav>
 <div id="settingsPage" class="settings-page" aria-hidden="true">
   <div class="settings-shell">
-    <div class="settings-top"><button class="back-btn" type="button" onclick="closeSettings()">‹</button><h2>Settings</h2></div>
+    <div class="settings-top"><h2>Settings</h2></div>
 
     <section class="settings-card">
       <h3 class="account-heading">Your personal workspace</h3>
@@ -780,15 +786,20 @@ OneSignalDeferred.push(async function(OneSignal){
 let appSettings={reminder_notifications:true,due_today_notifications:true};
 
 function openSettings(){
-  document.getElementById('settingsPage').classList.add('open');
-  document.getElementById('settingsPage').setAttribute('aria-hidden','false');
-  document.body.classList.add('modal-open');
+  const page=document.getElementById('settingsPage');
+  const wasOpen=page.classList.contains('open');
+  page.classList.add('open');
+  page.setAttribute('aria-hidden','false');
+  document.body.classList.add('settings-open');
+  if(!wasOpen)page.scrollTop=0;
   refreshSettingsUI();
+  iosUpdateNavigation();
 }
 function closeSettings(){
   document.getElementById('settingsPage').classList.remove('open');
   document.getElementById('settingsPage').setAttribute('aria-hidden','true');
-  document.body.classList.remove('modal-open');
+  document.body.classList.remove('settings-open');
+  iosUpdateNavigation();
 }
 function refreshSettingsUI(){
   const r=document.getElementById('settingReminderNotifications');
@@ -1042,6 +1053,8 @@ function renderMatrix(pending){
   });
 }
 function iosNavigate(page){
+  if(page==='settings'){openSettings();return;}
+  if(document.getElementById('settingsPage').classList.contains('open'))closeSettings();
   if(page==='tasks')currentFilter=['all','today','dueSoon','overdue'].includes(currentFilter)?currentFilter:'all';else currentFilter=page;
   render();document.querySelector('.app').scrollTop=0;
 }
@@ -1050,7 +1063,7 @@ function iosUpdateNavigation(){
   const bar=document.getElementById('filters');bar.hidden=!isTasks;
   if(isTasks){const indicator=document.getElementById('iosSegmentIndicator');indicator.style.transform='translate3d('+(idx*100)+'%,0,0)';}
   bar.querySelectorAll('button').forEach(b=>{const active=b.dataset.filter===currentFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-  document.querySelectorAll('#iosNav [data-page]').forEach(b=>{const active=b.dataset.page===(isTasks?'tasks':currentFilter);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  document.querySelectorAll('#iosNav [data-page]').forEach(b=>{const active=b.dataset.page===(document.getElementById('settingsPage').classList.contains('open')?'settings':isTasks?'tasks':currentFilter);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   document.getElementById('iosDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   document.getElementById('iosPendingTitle').textContent=currentFilter==='reminders'?'Reminders':'My Pending Tasks';
   const sort=document.getElementById('iosSort');sort.hidden=currentFilter!=='all';sort.textContent=allTaskSort==='priority'?'Priority ↓':'Sort by priority';
