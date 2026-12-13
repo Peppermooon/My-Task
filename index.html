@@ -320,6 +320,12 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
 :root[data-theme] .settings-card{background:var(--card);color:var(--text)}
 .theme-option,.theme-swatch{cursor:pointer}.theme-swatch::before,.theme-swatch::after{pointer-events:none}
 .ios-checked{background:var(--accent);border-color:var(--accent);color:white;font-size:15px;line-height:19px}.completed-card .left{flex:1}.ios-restore{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;padding:8px;cursor:pointer}
+#filters::before{content:none!important}
+#filters[hidden]{display:none!important}
+#iosSegmentIndicator{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/4);border-radius:9px;background:var(--card);box-shadow:0 1px 5px #0002;pointer-events:none;z-index:0;transform:translate3d(0,0,0);transition:transform 340ms cubic-bezier(.22,.75,.22,1);will-change:transform}
+#filters .chip{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#filters .chip:active,#filters .chip:hover{background:transparent!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){#iosSegmentIndicator{transition:none}}
 </style>
 </head>
 <body>
@@ -374,7 +380,7 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
     <div class="stat"><div class="n" id="overdueCount">0</div><div class="label">Overdue</div></div>
   </div>
 
-  <div class="toolbar ios-segment" id="filters" role="group" aria-label="Task filters">
+  <div class="toolbar ios-segment" id="filters" role="group" aria-label="Task filters"><span id="iosSegmentIndicator" aria-hidden="true"></span>
     <button class="chip active" data-filter="all">All Tasks</button>
     <button class="chip" data-filter="today">Today</button>
     <button class="chip" data-filter="dueSoon">Due Soon</button>
@@ -1042,7 +1048,7 @@ function iosNavigate(page){
 function iosUpdateNavigation(){
   const filters=['all','today','dueSoon','overdue'],idx=filters.indexOf(currentFilter),isTasks=idx>=0;
   const bar=document.getElementById('filters');bar.hidden=!isTasks;
-  if(isTasks)bar.style.setProperty('--selected',idx);
+  if(isTasks){const indicator=document.getElementById('iosSegmentIndicator');indicator.style.transform='translate3d('+(idx*100)+'%,0,0)';}
   bar.querySelectorAll('button').forEach(b=>{const active=b.dataset.filter===currentFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   document.querySelectorAll('#iosNav [data-page]').forEach(b=>{const active=b.dataset.page===(isTasks?'tasks':currentFilter);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   document.getElementById('iosDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -1350,7 +1356,7 @@ document.getElementById('taskForm').addEventListener('submit',async e=>{
   }finally{saveBtn.disabled=false; saveBtn.textContent='Save Task';}
 });
 
-document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]'); if(!b)return; currentFilter=b.dataset.filter; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b)); render()});
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]'); if(!b)return; currentFilter=b.dataset.filter; iosUpdateNavigation(); requestAnimationFrame(()=>requestAnimationFrame(render))});
 
 document.getElementById('matrixCategory').addEventListener('change',render);
 document.getElementById('matrixUrgency').addEventListener('change',render);
