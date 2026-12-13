@@ -219,6 +219,64 @@
 #quickRepeatFields .quick-fields{margin:3px 0 0;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
 @media(max-width:600px){#quickDialog{width:100%;max-width:100%;margin:auto auto 0;border-radius:20px 20px 0 0}.quick-schedule{grid-template-columns:1fr;gap:4px}.quick-time-label{margin:2px 0}.quick-date-panel .quick-shortcuts{justify-content:center}#quickForm .modal-foot{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
 @media(max-height:700px) and (max-width:600px){#quickForm .quick-calendar button{height:27px;width:30px}#quickForm .modal-body{padding-top:5px;padding-bottom:5px}#quickForm .quick-time-unit button{min-height:18px;padding:1px 10px}#quickForm .quick-fields{margin:4px 0}#quickForm .quick-summary{margin-top:2px}}
+
+/* iOS V2 production appearance — existing data and notification logic retained. */
+:root{--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--muted:#777780;--line:#e5e5ea;--primary:#007aff;--accent:#007aff;--green:#248a3d;--red:#d70015;--orange:#c93400;--shadow:none}
+[data-theme="dark"]{--bg:#101012;--card:#1c1c1e;--text:#f5f5f7;--muted:#a1a1aa;--line:#38383a;--primary:#0a84ff;--accent:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--shadow:none;color-scheme:dark}
+[data-theme="slate"]{--bg:#263548;--card:#3c4b60;--text:#f1f5f9;--muted:#c1cbd8;--line:#536176;--primary:#4d9bff;--accent:#93c5fd;color-scheme:dark}
+body,button,input,select,textarea,.badge,.badge[class*="type-"],.badge[class*="prio-"]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body::before{filter:brightness(var(--ios-brightness,1))}
+.app{padding:calc(22px + env(safe-area-inset-top,0px)) max(18px,calc((100vw - 850px)/2)) calc(100px + env(safe-area-inset-bottom,0px))}
+.topbar{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-bottom:14px}
+.title-wrap h1{font-size:36px;letter-spacing:-1.4px;line-height:1.15;font-weight:750}
+.ios-eyebrow{font-size:12px;letter-spacing:.7px;text-transform:uppercase;font-weight:650;color:var(--muted);margin-bottom:6px}
+.top-actions{display:flex;width:100%;gap:8px;flex-wrap:wrap}
+.top-actions .task-add,.top-actions .quick-add{flex:1;min-width:0;height:44px;font-size:15px;border-radius:13px}
+.top-actions .settings-btn{margin:0;border-radius:50%;background:var(--card);color:var(--accent);border:0}
+.settings-btn svg{width:23px;height:23px}
+.top-actions .notify-btn{flex-basis:100%;justify-content:center}
+.btn-primary,.top-actions .task-add,[data-theme="dark"] .btn-primary{background:var(--primary);color:white}
+.top-actions .quick-add{background:var(--card);color:var(--accent);border:0}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.stat{padding:13px 12px;border:0;border-radius:16px;box-shadow:none}
+.stat .n{font-size:29px;font-weight:750;letter-spacing:-.6px}.stat .label{font-size:12px}
+.stat:nth-child(2) .n{color:var(--orange)}.stat:nth-child(3) .n{color:var(--red)}
+#filters{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:4px;background:color-mix(in srgb,var(--line) 85%,var(--card));border-radius:12px;margin:12px 0 20px;--selected:0}
+#filters::before{content:'';position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/4);background:var(--card);border-radius:9px;box-shadow:0 1px 5px #0002;transform:translateX(calc(var(--selected)*100%));transition:transform 280ms cubic-bezier(.22,.75,.22,1)}
+#filters .chip,#filters .chip.active{border:0;background:transparent!important;color:var(--text)!important;box-shadow:none;padding:10px 2px;font-size:13px;font-weight:500;white-space:nowrap}
+#filters .chip.active{font-weight:700}
+@media(prefers-reduced-motion:reduce){#filters::before{transition:none}}
+.section{background:transparent;border:0;box-shadow:none;border-radius:0;margin-bottom:20px}
+.section-head{padding:4px 0 10px;border:0;gap:8px}
+.section-head h2{font-size:21px;letter-spacing:-.5px}
+.ios-list-tools{display:flex;align-items:center;gap:8px}.ios-sort{border:0;background:none;color:var(--accent);font-size:12px;cursor:pointer;padding:5px 0}
+.desktop-table{display:none}.mobile-cards,.completed-list{display:block;padding:0;border-radius:16px;overflow:hidden;background:var(--card)}
+.task-card,.completed-card{background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;box-shadow:none!important}
+.task-card:last-child,.completed-card:last-child{border-bottom:0}
+.task-summary{display:flex;align-items:flex-start;gap:12px;padding:15px 14px}
+.ios-check{width:23px;height:23px;flex:0 0 23px;border:1.8px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer;margin-top:2px;padding:0}
+.ios-check:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ios-task-content{flex:1;min-width:0}.task-title{font-weight:600;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.task-card .row>div:first-child{flex:1;min-width:0}.task-card .row>div:last-child{flex:0 0 auto;max-width:100px;text-align:right;font-size:12px;line-height:1.45}
+.task-card .meta{margin-top:6px;gap:7px}.badge{font-size:11px;padding:3px 7px;font-weight:600}
+.task-details{padding:12px 14px 14px 49px}.completed-card{padding:14px}
+.matrix-grid{padding:0;gap:10px}.matrix-quadrant{border-radius:16px;border:0;border-top:3px solid var(--q);min-height:140px}
+#iosNav{position:fixed;z-index:4;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid var(--line);padding:9px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.ios-nav-inner{max-width:850px;margin:auto;display:flex;justify-content:space-around}
+#iosNav button{display:grid;justify-items:center;gap:4px;min-width:64px;color:var(--muted);font-size:11px;background:none;border:0;cursor:pointer}
+#iosNav svg{width:24px;height:24px}#iosNav button.active{color:var(--accent);font-weight:650}
+.settings-card{box-shadow:none;border:0;border-radius:16px}.settings-top h2{font-size:34px;letter-spacing:-1px}.back-btn{color:var(--accent);border:0}
+.setting-title{font-weight:600}.switch input:checked+.slider{background:#34c759}
+.sw-system{background:linear-gradient(135deg,#fff 0 50%,#1c1c1e 50%)}
+.ios-range{width:min(40%,180px);accent-color:var(--accent)}#iosBrightnessValue,#iosGlassValue{font-size:12px;color:var(--muted);min-width:34px;text-align:right}
+dialog{background:var(--bg);color:var(--text);border-radius:23px}
+dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-head,.modal-foot{background:var(--card);padding:12px 16px}.modal-head .icon-btn{color:var(--accent);border:0;background:transparent}
+.field input,.field select,.field textarea{background:var(--card);color:var(--text);border-color:var(--line);font-size:16px}
+.has-wallpaper .mobile-cards,.has-wallpaper .completed-list,.has-wallpaper .stat,.has-wallpaper .matrix-quadrant,.has-wallpaper .quick-add,.has-wallpaper .settings-btn{background:color-mix(in srgb,var(--card) var(--ios-glass,85%),transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.has-wallpaper .title-wrap h1,.has-wallpaper .ios-eyebrow,.has-wallpaper .section-head h2,.has-wallpaper .section-head span,.has-wallpaper .ios-sort{color:white;text-shadow:0 1px 5px #000c}
+@media(max-width:600px){#taskDialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}#taskDialog .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.section-head h2{font-size:19px}.task-details{padding-left:14px}.ios-list-tools{gap:5px}.ios-sort{font-size:11px}.stat{padding:12px 10px}}
+@media(min-width:700px){.task-summary{padding:17px 18px}.stat{padding:18px}.stat .n{font-size:36px}.task-card .row>div:last-child{max-width:160px}}
 </style>
 </head>
 <body>
@@ -226,7 +284,7 @@
   <div class="auth-card">
     <div class="auth-brand">
       <img src="icon-192.png" alt="My Tasks" class="auth-logo" />
-      <h1>My Tasks</h1>
+      <div class="ios-eyebrow" id="iosDate"></div><h1>My Tasks</h1>
       <p>Your private task workspace</p>
     </div>
     <div class="auth-tabs">
@@ -263,7 +321,7 @@
       <button id="enableNotificationsBtn" class="btn notify-btn" type="button" onclick="enablePushNotifications()">🔔 Enable Notifications</button>
       <button class="btn quick-add" type="button" onclick="openQuickReminder()"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</button>
       <button class="btn btn-primary task-add" onclick="openTaskModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Task</button>
-      <button class="btn settings-btn" type="button" onclick="openSettings()" aria-label="Settings" title="Settings">⚙</button>
+      <button class="btn settings-btn" type="button" onclick="openSettings()" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg></button>
     </div>
   </div>
 
@@ -273,18 +331,17 @@
     <div class="stat"><div class="n" id="overdueCount">0</div><div class="label">Overdue</div></div>
   </div>
 
-  <div class="toolbar" id="filters">
+  <div class="toolbar ios-segment" id="filters" role="group" aria-label="Task filters">
     <button class="chip active" data-filter="all">All Tasks</button>
     <button class="chip" data-filter="today">Today</button>
     <button class="chip" data-filter="dueSoon">Due Soon</button>
     <button class="chip" data-filter="overdue">Overdue</button>
-    <button class="chip" data-filter="matrix">Matrix</button>
-    <button class="chip" data-filter="reminders">Reminders</button>
+
   </div>
 
   <section class="section" id="matrixSection" hidden><div class="section-head"><h2>Priority Matrix</h2><span id="matrixCount"></span></div><div class="matrix-controls"><label for="matrixCategory">Category</label><select id="matrixCategory"><option value="all">All categories</option><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select><label for="matrixUrgency">Urgent within</label><select id="matrixUrgency"><option value="0">Today</option><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></div><div id="matrixGrid" class="matrix-grid"></div></section>
   <section class="section" id="pendingSection">
-    <div class="section-head"><h2>My Pending Tasks</h2><span id="pendingLabel"></span></div>
+    <div class="section-head"><h2 id="iosPendingTitle">My Pending Tasks</h2><div class="ios-list-tools"><button type="button" class="ios-sort" id="iosSort" onclick="document.getElementById('priorityHeader').click()">Sort by priority</button><span id="pendingLabel"></span></div></div>
     <div class="desktop-table">
       <table>
         <thead><tr><th>Task</th><th>Type</th><th id="priorityHeader" class="sortable" title="Click to sort by priority">Priority <span class="sort-indicator" id="prioritySortIndicator">↕</span></th><th>Status</th><th>Since</th><th>Reminder</th><th>Deadline</th><th>Time Left</th><th></th></tr></thead>
@@ -300,6 +357,7 @@
   </section>
 </div>
 
+<nav id="iosNav" aria-label="Main navigation"><div class="ios-nav-inner"><button type="button" data-page="tasks" onclick="iosNavigate('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8m2 2h4m-10 5h10"/></svg><span>Tasks</span></button><button type="button" data-page="matrix" onclick="iosNavigate('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Matrix</span></button><button type="button" data-page="reminders" onclick="iosNavigate('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Reminders</span></button><button type="button" data-page="settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg><span>Settings</span></button></div></nav>
 <div id="settingsPage" class="settings-page" aria-hidden="true">
   <div class="settings-shell">
     <div class="settings-top"><button class="back-btn" type="button" onclick="closeSettings()">‹</button><h2>Settings</h2></div>
@@ -328,7 +386,7 @@
     <section class="settings-card">
       <h3>Theme</h3>
       <div class="settings-note">Changes apply immediately on this device.</div>
-      <div class="theme-grid">
+      <div class="theme-grid"><button class="theme-option" data-theme-option="system" onclick="setTheme('system')"><div class="theme-swatch sw-system"></div><div class="theme-name">Automatic</div></button>
         <button class="theme-option" data-theme-option="light" onclick="setTheme('light')"><div class="theme-swatch sw-light"></div><div class="theme-name">Light</div></button>
         <button class="theme-option" data-theme-option="dark" onclick="setTheme('dark')"><div class="theme-swatch sw-dark"></div><div class="theme-name">Dark</div></button>
         <button class="theme-option" data-theme-option="slate" onclick="setTheme('slate')"><div class="theme-swatch sw-slate"></div><div class="theme-name">Slate</div></button>
@@ -346,6 +404,8 @@
         <button class="wallpaper-option wp-aurora" data-wallpaper-option="aurora" onclick="setWallpaper('aurora')"><span>Aurora</span></button>
         <button class="wallpaper-option wp-mist" data-wallpaper-option="mist" onclick="setWallpaper('mist')"><span>Mist</span></button>
       </div>
+      <div class="setting-row"><div class="setting-copy"><div class="setting-title">Wallpaper brightness</div></div><input class="ios-range" id="iosBrightness" type="range" min="10" max="100" value="75" oninput="iosAppearanceInput('brightness',this.value)" onchange="iosAppearanceSave('brightness',this.value)"><span id="iosBrightnessValue">75%</span></div>
+      <div class="setting-row"><div class="setting-copy"><div class="setting-title">Card opacity</div><div class="setting-sub">Frosted glass over wallpaper</div></div><input class="ios-range" id="iosGlass" type="range" min="55" max="100" value="85" oninput="iosAppearanceInput('glass',this.value)" onchange="iosAppearanceSave('glass',this.value)"><span id="iosGlassValue">85%</span></div>
       <div class="custom-wallpaper-row">
         <label class="btn btn-light" for="customWallpaperInput">Choose custom wallpaper</label>
         <input id="customWallpaperInput" type="file" accept="image/*" onchange="handleCustomWallpaper(event)">
@@ -689,6 +749,7 @@ function refreshSettingsUI(){
   const a=readAppearance();
   document.querySelectorAll('[data-theme-option]').forEach(b=>b.classList.toggle('active',b.dataset.themeOption===a.theme));
   document.querySelectorAll('[data-wallpaper-option]').forEach(b=>b.classList.toggle('active',b.dataset.wallpaperOption===a.wallpaper));
+  for(const [key,id,min,max,def] of [['brightness','iosBrightness',10,100,75],['glass','iosGlass',55,100,85]]){const value=iosClamp(a[key],min,max,def);document.getElementById(id).value=value;document.getElementById(id+'Value').textContent=value+'%';}
 }
 async function loadAppSettings(){
   if(!currentUser)return;
@@ -736,8 +797,14 @@ function saveAppearance(a){
 }
 function setTheme(theme){const a=readAppearance();a.theme=theme;saveAppearance(a)}
 function setWallpaper(wallpaper){const a=readAppearance();a.wallpaper=wallpaper;saveAppearance(a)}
+function iosClamp(v,min,max,def){const n=Number(v??def);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):def;}
+function iosAppearanceInput(key,value){const a=readAppearance();a[key]=Number(value);applyAppearance(a);document.getElementById(key==='brightness'?'iosBrightnessValue':'iosGlassValue').textContent=value+'%';}
+function iosAppearanceSave(key,value){const a=readAppearance();a[key]=Number(value);saveAppearance(a);}
 function applyAppearance(a=readAppearance()){
-  document.documentElement.setAttribute('data-theme',a.theme||'light');
+  const effective=a.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):(a.theme||'light');
+  document.documentElement.setAttribute('data-theme',effective);
+  document.body.style.setProperty('--ios-brightness',String(iosClamp(a.brightness,10,100,75)/100));
+  document.body.style.setProperty('--ios-glass',iosClamp(a.glass,55,100,85)+'%');
   document.body.classList.remove('has-wallpaper');
   document.body.style.backgroundImage='';
   document.body.style.removeProperty('--wallpaper-image');
@@ -750,7 +817,7 @@ function applyAppearance(a=readAppearance()){
     document.body.style.setProperty('--wallpaper-image','radial-gradient(circle at 20% 20%,rgba(34,197,94,.15),transparent 24%),radial-gradient(circle at 80% 70%,rgba(14,165,233,.17),transparent 28%),linear-gradient(135deg,var(--bg),#f0fdfa)');
   }else if(wp==='custom' && a.customWallpaper){
     document.body.classList.add('has-wallpaper');
-    document.body.style.setProperty('--wallpaper-image',`linear-gradient(rgba(245,247,251,.72),rgba(245,247,251,.72)),url("${a.customWallpaper}")`);
+    document.body.style.setProperty('--wallpaper-image',`url("${a.customWallpaper}")`);
   }
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()||'#111827');
@@ -771,6 +838,8 @@ function handleCustomWallpaper(event){
 }
 function clearCustomWallpaper(){const a=readAppearance();a.customWallpaper='';if(a.wallpaper==='custom')a.wallpaper='none';saveAppearance(a);document.getElementById('customWallpaperInput').value=''}
 applyAppearance();
+const iosMedia=matchMedia('(prefers-color-scheme: dark)');
+iosMedia.addEventListener?.('change',()=>{if(readAppearance().theme==='system')applyAppearance();});
 
 const todayISO=()=>{const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10)};
 const fmt=(s)=> s ? new Date(s+'T00:00:00').toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}) : '—';
@@ -925,7 +994,22 @@ function renderMatrix(pending){
     grid.append(q);
   });
 }
+function iosNavigate(page){
+  if(page==='tasks')currentFilter=['all','today','dueSoon','overdue'].includes(currentFilter)?currentFilter:'all';else currentFilter=page;
+  render();document.querySelector('.app').scrollTop=0;
+}
+function iosUpdateNavigation(){
+  const filters=['all','today','dueSoon','overdue'],idx=filters.indexOf(currentFilter),isTasks=idx>=0;
+  const bar=document.getElementById('filters');bar.hidden=!isTasks;
+  if(isTasks)bar.style.setProperty('--selected',idx);
+  bar.querySelectorAll('button').forEach(b=>{const active=b.dataset.filter===currentFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  document.querySelectorAll('#iosNav [data-page]').forEach(b=>{const active=b.dataset.page===(isTasks?'tasks':currentFilter);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  document.getElementById('iosDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('iosPendingTitle').textContent=currentFilter==='reminders'?'Reminders':'My Pending Tasks';
+  const sort=document.getElementById('iosSort');sort.hidden=currentFilter!=='all';sort.textContent=allTaskSort==='priority'?'Priority ↓':'Sort by priority';
+}
 function render(){
+  iosUpdateNavigation();
   const pending=tasks.filter(t=>!isDone(t)); const completed=tasks.filter(t=>isDone(t));
   document.getElementById('pendingCount').textContent=pending.length;
   document.getElementById('dueSoonCount').textContent=pending.filter(isDueSoon).length;
@@ -969,9 +1053,9 @@ function render(){
     </tr>`);
     const isOpen=expandedTaskId===t.id;
     mob.insertAdjacentHTML('beforeend',`<div class="task-card ${isOpen?'open':''}" data-task-id="${t.id}">
-      <div class="task-summary" onclick="toggleTaskDetails('${t.id}')">
+      <div class="task-summary" onclick="toggleTaskDetails('${t.id}')"><button class="ios-check" type="button" aria-label="Complete task" onclick="event.stopPropagation();changeStatus('${t.id}','Completed')"></button><div class="ios-task-content">
         <div class="row"><div><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}</div><div class="${due.cls}">${due.text}</div></div>
-        <div class="meta"><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></div>
+        <div class="meta"><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></div></div>
       </div>
       <div class="task-details">
         ${t.notes?`<div class="task-note" style="max-width:none;white-space:normal;margin:0 0 10px">${esc(t.notes)}</div>`:''}
