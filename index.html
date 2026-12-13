@@ -308,6 +308,18 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
 @keyframes iosSheetEnter{from{transform:translateY(100dvh)}to{transform:translateY(0)}}
 @keyframes iosBackdropEnter{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#taskDialog[open],#quickDialog[open],#taskDialog[open]::backdrop,#quickDialog[open]::backdrop{animation:none}}
+ 
+/* Consistent native date alignment and visible theme palettes. */
+#taskDialog .field input[type="date"],#taskDialog .field input[type="time"]{display:flex;align-items:center;justify-content:center;text-align:center;line-height:42px;padding:0 12px}
+#taskDialog input[type="date"]::-webkit-date-and-time-value,#taskDialog input[type="time"]::-webkit-date-and-time-value{display:flex;align-items:center;justify-content:center;text-align:center;height:42px;line-height:42px;margin:0;width:100%}
+#taskDialog input::-webkit-datetime-edit{display:flex;align-items:center;justify-content:center;padding:0;line-height:normal}
+:root[data-theme="forest"]{--bg:#dcece0;--card:#f0fdf4;--text:#14532d;--muted:#52705b;--line:#b9d8c1;--primary:#15803d;--accent:#15803d}
+:root[data-theme="ocean"]{--bg:#dbeafe;--card:#eff6ff;--text:#0c4a6e;--muted:#527587;--line:#bfdbfe;--primary:#0284c7;--accent:#0284c7}
+:root[data-theme="warm"]{--bg:#f5e6d3;--card:#fff7ed;--text:#431407;--muted:#8b6b5a;--line:#e8c9a8;--primary:#a35c21;--accent:#a35c21}
+:root[data-theme] .settings-page,:root[data-theme] .settings-top{background:var(--bg);color:var(--text)}
+:root[data-theme] .settings-card{background:var(--card);color:var(--text)}
+.theme-option,.theme-swatch{cursor:pointer}.theme-swatch::before,.theme-swatch::after{pointer-events:none}
+.ios-checked{background:var(--accent);border-color:var(--accent);color:white;font-size:15px;line-height:19px}.completed-card .left{flex:1}.ios-restore{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;padding:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -457,7 +469,7 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
         <div class="field"><label>Type</label><select id="taskType"><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select></div>
         <div class="field"><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Critical</option><option>Low</option></select></div>
         <div class="field"><label for="taskImportance">Matrix importance</label><select id="taskImportance"><option value="auto">Automatic (by priority)</option><option value="yes">Important</option><option value="no">Not important</option></select></div>
-        <div class="field"><label>Status</label><select id="taskStatus"><option>Pending</option><option>In Progress</option><option>Postponed</option><option>Redo</option><option>Completed</option><option>Cancelled</option></select></div>
+        <div class="field"><label>Status</label><select id="taskStatus"><option>Pending</option><option>Completed</option></select></div>
         <div class="field"><label>Start date</label><input type="date" id="taskStart" /></div>
         <div class="field"><label>Reminder date</label><input type="date" id="taskReminderDate" /></div>
         <div class="field"><label>Reminder time</label><input type="time" id="taskReminderTime" /></div>
@@ -899,7 +911,7 @@ function rowToTask(r){
     type:r.task_type||'Other',
     priority:r.priority||'Normal',
     matrixImportant:r.matrix_important??null,
-    status:r.status||'Pending',
+    status:['Completed','Cancelled'].includes(r.status)?'Completed':'Pending',
     start:r.start_date||'',
     reminderDate:r.reminder_date||'',
     reminderTime:r.reminder_time ? String(r.reminder_time).slice(0,5) : '',
@@ -1076,7 +1088,7 @@ function render(){
       <td><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}<div class="task-note">${esc(t.notes||'')}</div></td>
       <td><span class="badge ${typeClass(t.type)}">${esc(t.type)}</span></td>
       <td><span class="badge ${prioClass(t.priority)}">${esc(t.priority)}</span></td>
-      <td><select class="status" onchange="changeStatus('${t.id}',this.value)">${['Pending','In Progress','Postponed','Redo','Completed','Cancelled'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
+      <td><select class="status" onchange="changeStatus('${t.id}',this.value)">${['Pending','Completed'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select></td>
       <td>${fmt(t.start)}</td><td>${fmt(t.reminderDate)}${t.reminderTime?' '+t.reminderTime:''}</td><td>${fmt(t.deadline)}</td><td class="${due.cls}">${due.text}</td>
       <td><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></td>
     </tr>`);
@@ -1089,14 +1101,14 @@ function render(){
       <div class="task-details">
         ${t.notes?`<div class="task-note" style="max-width:none;white-space:normal;margin:0 0 10px">${esc(t.notes)}</div>`:''}
         <div class="dates"><div><strong>Since</strong><br>${fmt(t.start)}</div><div><strong>Reminder</strong><br>${fmt(t.reminderDate)}${t.reminderTime?' '+t.reminderTime:''}</div><div><strong>Deadline</strong><br>${fmt(t.deadline)}</div><div><strong>Status</strong><br>${esc(t.status)}</div></div>
-        <div class="card-actions"><select class="status" onclick="event.stopPropagation()" onchange="changeStatus('${t.id}',this.value)">${['Pending','In Progress','Postponed','Redo','Completed','Cancelled'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select><div><button class="icon-btn" onclick="event.stopPropagation();editTask('${t.id}')">✎</button> <button class="icon-btn" onclick="event.stopPropagation();deleteTask('${t.id}')">🗑</button></div></div>
+        <div class="card-actions"><select class="status" onclick="event.stopPropagation()" onchange="changeStatus('${t.id}',this.value)">${['Pending','Completed'].map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select><div><button class="icon-btn" onclick="event.stopPropagation();editTask('${t.id}')">✎</button> <button class="icon-btn" onclick="event.stopPropagation();deleteTask('${t.id}')">🗑</button></div></div>
       </div>
     </div>`);
   });
 
   const cl=document.getElementById('completedList'); cl.innerHTML='';
   if(!completed.length){cl.innerHTML='<div class="empty">No completed tasks yet.</div>'}
-  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><div class="left"><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}<div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
+  completed.sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).forEach(t=>cl.insertAdjacentHTML('beforeend',`<div class="completed-card"><button type="button" class="ios-check ios-checked" aria-label="Restore to pending" title="Restore to pending" onclick="changeStatus('${t.id}','Pending')">✓</button><div class="left"><div class="task-title">${esc(t.name)}</div>${!t.deadline&&t.reminderDate?'<div class="quick-tag"><svg class="reminder-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg> Reminder</div>':''}<div class="task-note">${esc(t.type)} · ${t.status}${t.completedAt?' · '+new Date(t.completedAt).toLocaleString():''}</div></div><div class="actions"><button type="button" class="ios-restore" onclick="changeStatus('${t.id}','Pending')">Undo</button><button class="icon-btn" onclick="editTask('${t.id}')">✎</button><button class="icon-btn" onclick="deleteTask('${t.id}')">🗑</button></div></div>`));
 }
 
 function toggleTaskDetails(id){
@@ -1190,7 +1202,7 @@ function editTask(id){
   document.getElementById('taskType').value=t.type;
   document.getElementById('taskPriority').value=t.priority;
   document.getElementById('taskImportance').value=t.matrixImportant==null?'auto':t.matrixImportant?'yes':'no';
-  document.getElementById('taskStatus').value=t.status;
+  document.getElementById('taskStatus').value=isDone(t)?'Completed':'Pending';
   document.getElementById('taskStart').value=t.start||'';
   document.getElementById('taskReminderDate').value=t.reminderDate||'';
   document.getElementById('taskReminderTime').value=t.reminderTime||'';
@@ -1214,7 +1226,9 @@ async function deleteTask(id){
 async function changeStatus(id,status){
   const t=tasks.find(x=>x.id===id); if(!t)return;
   const old={...t};
+  if(!['Pending','Completed'].includes(status))return;
   t.status=status;
+  if(status==='Pending'&&isDone(old)&&!t.deadline&&t.quickRepeatMinutes){const interval=t.quickRepeatMinutes*60000;const initial=Date.parse(t.reminderDate+'T'+(t.reminderTime||'09:00')+':00+05:30');if(Number.isFinite(initial))t.quickRepeatNextAt=new Date(initial+Math.max(0,Math.floor((Date.now()-initial)/interval)+1)*interval).toISOString();}
   if(status==='Completed'&&!t.completedAt)t.completedAt=new Date().toISOString();
   if(status!=='Completed')t.completedAt='';
   render();
