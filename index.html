@@ -277,6 +277,37 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
 .has-wallpaper .title-wrap h1,.has-wallpaper .ios-eyebrow,.has-wallpaper .section-head h2,.has-wallpaper .section-head span,.has-wallpaper .ios-sort{color:white;text-shadow:0 1px 5px #000c}
 @media(max-width:600px){#taskDialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}#taskDialog .modal-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.section-head h2{font-size:19px}.task-details{padding-left:14px}.ios-list-tools{gap:5px}.ios-sort{font-size:11px}.stat{padding:12px 10px}}
 @media(min-width:700px){.task-summary{padding:17px 18px}.stat{padding:18px}.stat .n{font-size:36px}.task-card .row>div:last-child{max-width:160px}}
+
+/* iOS appearance preview and sheet refinements */
+.theme-grid,.wallpaper-grid{gap:12px;padding:12px 12px 16px}
+.theme-option,.wallpaper-option{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;height:auto;padding:0;border:0;background:transparent;border-radius:0;color:var(--text);font:inherit;overflow:visible}
+.theme-option.active,.wallpaper-option.active{border:0}
+.theme-swatch,.wallpaper-swatch{position:relative;display:block;width:100%;height:clamp(64px,12vw,96px);border:1px solid #80808015;border-radius:13px;overflow:hidden}
+.theme-option.active .theme-swatch,.wallpaper-option.active .wallpaper-swatch{outline:2px solid var(--accent);outline-offset:2px}
+.theme-name,.wallpaper-option span{position:static;display:block;text-align:center;font-size:13px;font-weight:400;color:var(--text);background:none;padding:0;margin:0;border-radius:0;line-height:1.4}
+.theme-swatch::before,.theme-swatch::after{content:"";position:absolute;left:5%;border-radius:5px}
+.theme-swatch::before{top:25%;width:44%;height:8%;background:var(--preview-accent)}
+.theme-swatch::after{top:40%;width:90%;height:16%;background:var(--preview-card);box-shadow:0 calc(clamp(64px,12vw,96px)*.22) 0 var(--preview-card)}
+.sw-system{background:linear-gradient(135deg,#d1d1d6 50%,#a9abb0 50%);--preview-accent:#007aff;--preview-card:#f8f8fa}
+.sw-light{background:#f2f2f7;--preview-accent:#007aff;--preview-card:#fff}
+.sw-dark{background:#111113;--preview-accent:#0a84ff;--preview-card:#2c2c2e}
+.sw-slate{background:#334155;--preview-accent:#93c5fd;--preview-card:#64748b}
+.sw-ocean{background:#dbeafe;--preview-accent:#0284c7;--preview-card:#eff6ff}
+.sw-forest{background:#dcece0;--preview-accent:#15803d;--preview-card:#f0fdf4}
+.sw-warm{background:#f5e6d3;--preview-accent:#a35c21;--preview-card:#fff7ed}
+.wp-none{background:var(--bg)}
+.wp-aurora{background:linear-gradient(135deg,#64588f 0%,#419ba9 53%,#4776a5 100%)}
+.wp-mist{background:linear-gradient(145deg,#7488a2 0%,#a5b6c9 48%,#697f9c 100%)}
+.wp-sunset{background:linear-gradient(135deg,#75516f 0%,#d18e83 50%,#c6a078 100%)}
+#taskDialog .field input:not([type="checkbox"]),#taskDialog .field select{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;max-height:44px;padding:0 12px;font-size:16px;line-height:normal;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+#taskDialog .field input[type="date"],#taskDialog .field input[type="time"]{-webkit-appearance:none;appearance:none;text-align:left}
+#taskDialog input[type="date"]::-webkit-date-and-time-value,#taskDialog input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:0;margin:0}
+#taskDialog input::-webkit-datetime-edit{padding:0}
+#taskDialog[open],#quickDialog[open]{animation:iosSheetEnter 320ms cubic-bezier(.22,.75,.22,1) both}
+#taskDialog[open]::backdrop,#quickDialog[open]::backdrop{animation:iosBackdropEnter 320ms ease both}
+@keyframes iosSheetEnter{from{transform:translateY(100dvh)}to{transform:translateY(0)}}
+@keyframes iosBackdropEnter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#taskDialog[open],#quickDialog[open],#taskDialog[open]::backdrop,#quickDialog[open]::backdrop{animation:none}}
 </style>
 </head>
 <body>
@@ -386,7 +417,7 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
     <section class="settings-card">
       <h3>Theme</h3>
       <div class="settings-note">Changes apply immediately on this device.</div>
-      <div class="theme-grid"><button class="theme-option" data-theme-option="system" onclick="setTheme('system')"><div class="theme-swatch sw-system"></div><div class="theme-name">Automatic</div></button>
+      <div class="theme-grid"><button class="theme-option" data-theme-option="system" onclick="setTheme('system')"><div class="theme-swatch sw-system"></div><div class="theme-name">System</div></button>
         <button class="theme-option" data-theme-option="light" onclick="setTheme('light')"><div class="theme-swatch sw-light"></div><div class="theme-name">Light</div></button>
         <button class="theme-option" data-theme-option="dark" onclick="setTheme('dark')"><div class="theme-swatch sw-dark"></div><div class="theme-name">Dark</div></button>
         <button class="theme-option" data-theme-option="slate" onclick="setTheme('slate')"><div class="theme-swatch sw-slate"></div><div class="theme-name">Slate</div></button>
@@ -397,12 +428,12 @@ dialog::backdrop{background:#0006;backdrop-filter:blur(3px);-webkit-backdrop-fil
     </section>
 
     <section class="settings-card">
-      <h3>Background</h3>
+      <h3>Wallpaper</h3>
       <div class="settings-note">Use a subtle built-in background or choose your own image.</div>
       <div class="wallpaper-grid">
-        <button class="wallpaper-option wp-none" data-wallpaper-option="none" onclick="setWallpaper('none')"><span>None</span></button>
-        <button class="wallpaper-option wp-aurora" data-wallpaper-option="aurora" onclick="setWallpaper('aurora')"><span>Aurora</span></button>
-        <button class="wallpaper-option wp-mist" data-wallpaper-option="mist" onclick="setWallpaper('mist')"><span>Mist</span></button>
+        <button class="wallpaper-option" data-wallpaper-option="none" onclick="setWallpaper('none')"><div class="wallpaper-swatch wp-none"></div><span>None</span></button>
+        <button class="wallpaper-option" data-wallpaper-option="aurora" onclick="setWallpaper('aurora')"><div class="wallpaper-swatch wp-aurora"></div><span>Aurora</span></button>
+        <button class="wallpaper-option" data-wallpaper-option="mist" onclick="setWallpaper('mist')"><div class="wallpaper-swatch wp-mist"></div><span>Mist</span></button><button class="wallpaper-option" data-wallpaper-option="sunset" onclick="setWallpaper('sunset')"><div class="wallpaper-swatch wp-sunset"></div><span>Sunset</span></button>
       </div>
       <div class="setting-row"><div class="setting-copy"><div class="setting-title">Wallpaper brightness</div></div><input class="ios-range" id="iosBrightness" type="range" min="10" max="100" value="75" oninput="iosAppearanceInput('brightness',this.value)" onchange="iosAppearanceSave('brightness',this.value)"><span id="iosBrightnessValue">75%</span></div>
       <div class="setting-row"><div class="setting-copy"><div class="setting-title">Card opacity</div><div class="setting-sub">Frosted glass over wallpaper</div></div><input class="ios-range" id="iosGlass" type="range" min="55" max="100" value="85" oninput="iosAppearanceInput('glass',this.value)" onchange="iosAppearanceSave('glass',this.value)"><span id="iosGlassValue">85%</span></div>
@@ -809,12 +840,10 @@ function applyAppearance(a=readAppearance()){
   document.body.style.backgroundImage='';
   document.body.style.removeProperty('--wallpaper-image');
   const wp=a.wallpaper||'none';
-  if(wp==='aurora'){
+  const iosWallpapers={"aurora":"linear-gradient(135deg,#64588f 0%,#419ba9 53%,#4776a5 100%)","mist":"linear-gradient(145deg,#7488a2 0%,#a5b6c9 48%,#697f9c 100%)","sunset":"linear-gradient(135deg,#75516f 0%,#d18e83 50%,#c6a078 100%)"};
+  if(Object.prototype.hasOwnProperty.call(iosWallpapers,wp)){
     document.body.classList.add('has-wallpaper');
-    document.body.style.setProperty('--wallpaper-image','radial-gradient(circle at 10% 20%,rgba(56,189,248,.28),transparent 28%),radial-gradient(circle at 85% 18%,rgba(167,139,250,.25),transparent 30%),linear-gradient(135deg,var(--bg),#eef2ff)');
-  }else if(wp==='mist'){
-    document.body.classList.add('has-wallpaper');
-    document.body.style.setProperty('--wallpaper-image','radial-gradient(circle at 20% 20%,rgba(34,197,94,.15),transparent 24%),radial-gradient(circle at 80% 70%,rgba(14,165,233,.17),transparent 28%),linear-gradient(135deg,var(--bg),#f0fdfa)');
+    document.body.style.setProperty('--wallpaper-image',iosWallpapers[wp]);
   }else if(wp==='custom' && a.customWallpaper){
     document.body.classList.add('has-wallpaper');
     document.body.style.setProperty('--wallpaper-image',`url("${a.customWallpaper}")`);
