@@ -332,6 +332,29 @@ body.settings-open .app{overflow:hidden;touch-action:none}
 body.settings-open #iosNav{z-index:8001}
 #settingsPage{bottom:calc(72px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
 body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Native-style grouped settings with separate subpages. */
+#settingsPage .settings-shell{max-width:850px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 32px;overflow-x:clip}
+#settingsPage .settings-top{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:16px}
+#settingsPage .settings-top h2{font-size:34px;line-height:1.2;letter-spacing:-1px}
+#settingsPage [hidden]{display:none!important}
+.ios-settings-label{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:20px 14px 8px}
+.ios-settings-group{padding:0 14px;margin-bottom:20px}
+.ios-settings-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;font-size:16px;padding:12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ios-settings-row:last-child{border-bottom:0}
+.ios-settings-row>svg{width:22px;height:22px;color:var(--accent);flex-shrink:0}
+.ios-settings-row>span:first-of-type{flex:1}
+.ios-settings-chevron{display:flex;color:var(--muted)}
+.ios-settings-chevron svg{width:17px;height:17px}
+.ios-settings-row.signout,.ios-settings-row.signout>svg{color:var(--red)}
+.ios-settings-footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.ios-settings-back{display:flex;align-items:center;gap:2px;background:none;border:0;color:var(--accent);font:inherit;font-size:16px;min-height:36px;padding:0;cursor:pointer}
+.ios-settings-back svg{width:22px;height:22px}
+.ios-panel-enter{animation:iosSettingsEnter 260ms cubic-bezier(.22,.75,.22,1) both}
+.ios-panel-return{animation:iosSettingsReturn 260ms cubic-bezier(.22,.75,.22,1) both}
+@keyframes iosSettingsEnter{from{transform:translateX(32px);opacity:.3}to{transform:translateX(0);opacity:1}}
+@keyframes iosSettingsReturn{from{transform:translateX(-32px);opacity:.3}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ios-panel-enter,.ios-panel-return{animation:none}}
 </style>
 </head>
 <body>
@@ -413,18 +436,7 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
 </div>
 
 <nav id="iosNav" aria-label="Main navigation"><div class="ios-nav-inner"><button type="button" data-page="tasks" onclick="iosNavigate('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8m2 2h4m-10 5h10"/></svg><span>Tasks</span></button><button type="button" data-page="matrix" onclick="iosNavigate('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Matrix</span></button><button type="button" data-page="reminders" onclick="iosNavigate('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Reminders</span></button><button type="button" data-page="settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg><span>Settings</span></button></div></nav>
-<div id="settingsPage" class="settings-page" aria-hidden="true">
-  <div class="settings-shell">
-    <div class="settings-top"><h2>Settings</h2></div>
-
-    <section class="settings-card">
-      <h3 class="account-heading">Your personal workspace</h3>
-      <div class="settings-note account-description">Your tasks, reminders, and settings are private to your account.</div>
-      <div class="account-email" id="settingsAccountEmail">—</div>
-      <div class="account-actions"><button class="btn btn-light" type="button" onclick="logoutUser()">Sign Out</button></div>
-    </section>
-
-    <section class="settings-card">
+<div id="settingsPage" class="settings-page" aria-hidden="true"><div class="settings-shell"><div class="settings-top"><button type="button" id="settingsBack" class="ios-settings-back" onclick="showSettingsPanel('menu')" hidden aria-label="Back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Settings</span></button><h2 id="settingsTitle">Settings</h2></div><div id="settingsMenu" class="ios-settings-panel" data-settings-panel="menu"><div class="ios-settings-label">General</div><section class="settings-card ios-settings-group"><button type="button" class="ios-settings-row" onclick="showSettingsPanel('notifications')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button><button type="button" class="ios-settings-row" onclick="showSettingsPanel('appearance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor"/></svg><span>Appearance</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button></section><div class="ios-settings-label">Account</div><section class="settings-card ios-settings-group"><button type="button" class="ios-settings-row" onclick="showSettingsPanel('account')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>My Account</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button><button type="button" class="ios-settings-row signout" onclick="logoutUser()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span>Sign Out</span></button></section><div class="ios-settings-footer">My Tasks</div></div><div class="ios-settings-panel" data-settings-panel="notifications" hidden><section class="settings-card">
       <h3>Notifications</h3>
       <div class="settings-note">Choose which automatic task notifications you want to receive.</div>
       <div class="setting-row">
@@ -436,9 +448,7 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
         <label class="switch"><input id="settingDueTodayNotifications" type="checkbox" checked onchange="saveNotificationSettings()"><span class="slider"></span></label>
       </div>
       <div id="settingsSyncStatus" class="settings-status">Loading notification settings…</div>
-    </section>
-
-    <section class="settings-card">
+    </section></div><div class="ios-settings-panel" data-settings-panel="appearance" hidden><section class="settings-card">
       <h3>Theme</h3>
       <div class="settings-note">Changes apply immediately on this device.</div>
       <div class="theme-grid"><button class="theme-option" data-theme-option="system" onclick="setTheme('system')"><div class="theme-swatch sw-system"></div><div class="theme-name">System</div></button>
@@ -449,9 +459,7 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
         <button class="theme-option" data-theme-option="forest" onclick="setTheme('forest')"><div class="theme-swatch sw-forest"></div><div class="theme-name">Forest</div></button>
         <button class="theme-option" data-theme-option="warm" onclick="setTheme('warm')"><div class="theme-swatch sw-warm"></div><div class="theme-name">Warm</div></button>
       </div>
-    </section>
-
-    <section class="settings-card">
+    </section><section class="settings-card">
       <h3>Wallpaper</h3>
       <div class="settings-note">Use a subtle built-in background or choose your own image.</div>
       <div class="wallpaper-grid">
@@ -466,9 +474,12 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
         <input id="customWallpaperInput" type="file" accept="image/*" onchange="handleCustomWallpaper(event)">
         <button class="btn btn-light" type="button" onclick="clearCustomWallpaper()">Remove custom</button>
       </div>
-    </section>
-  </div>
-</div>
+    </section></div><div class="ios-settings-panel" data-settings-panel="account" hidden><section class="settings-card">
+      <h3 class="account-heading">Your personal workspace</h3>
+      <div class="settings-note account-description">Your tasks, reminders, and settings are private to your account.</div>
+      <div class="account-email" id="settingsAccountEmail">—</div>
+      
+    </section></div></div></div>
 
 <dialog id="taskDialog">
   <form id="taskForm" method="dialog">
@@ -785,13 +796,30 @@ OneSignalDeferred.push(async function(OneSignal){
 
 let appSettings={reminder_notifications:true,due_today_notifications:true};
 
+function showSettingsPanel(name,animate=true){
+  const titles={menu:'Settings',notifications:'Notifications',appearance:'Appearance',account:'My Account'};
+  if(!Object.prototype.hasOwnProperty.call(titles,name))return;
+  const page=document.getElementById('settingsPage');
+  const previous=page.dataset.panel||'menu';
+  page.dataset.panel=name;
+  document.getElementById('settingsTitle').textContent=titles[name];
+  document.getElementById('settingsBack').hidden=name==='menu';
+  page.querySelectorAll('[data-settings-panel]').forEach(panel=>{
+    const active=panel.dataset.settingsPanel===name;
+    panel.hidden=!active;
+    panel.classList.remove('ios-panel-enter','ios-panel-return');
+    if(active&&animate&&previous!==name){void panel.offsetWidth;panel.classList.add(name==='menu'?'ios-panel-return':'ios-panel-enter');}
+  });
+  page.scrollTop=0;
+}
 function openSettings(){
   const page=document.getElementById('settingsPage');
   const wasOpen=page.classList.contains('open');
   page.classList.add('open');
   page.setAttribute('aria-hidden','false');
   document.body.classList.add('settings-open');
-  if(!wasOpen)page.scrollTop=0;
+  if(!wasOpen)showSettingsPanel("menu",false);
+  else if(page.dataset.panel!=="menu")showSettingsPanel("menu");
   refreshSettingsUI();
   iosUpdateNavigation();
 }
