@@ -823,7 +823,7 @@ function showSettingsPanel(name,animate=true){
   });
   page.scrollTop=0;
   if(animate&&previous!==name&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&shell.animate){
-    shell.animate([{transform:'translate3d('+(name==='menu'?'100%':'-100%')+',0,0)'},{transform:'translate3d(0,0,0)'}],{duration:360,easing:'cubic-bezier(.22,.75,.22,1)'});
+    shell.animate([{transform:'translate3d('+(name==='menu'?'-100%':'100%')+',0,0)'},{transform:'translate3d(0,0,0)'}],{duration:360,easing:'cubic-bezier(.22,.75,.22,1)'});
   }
 }
 function openSettings(){
