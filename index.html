@@ -355,6 +355,11 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
 @keyframes iosSettingsEnter{from{transform:translateX(32px);opacity:.3}to{transform:translateX(0);opacity:1}}
 @keyframes iosSettingsReturn{from{transform:translateX(-32px);opacity:.3}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.ios-panel-enter,.ios-panel-return{animation:none}}
+
+/* Cover the entire viewport behind the persistent navigation. */
+#settingsPage{bottom:0;overflow-x:hidden;padding-bottom:calc(var(--settings-nav-height,100px) + 12px)}
+body.settings-open #iosNav{background:var(--card)}
+#settingsPage .settings-shell{overflow-x:visible;will-change:transform}
 </style>
 </head>
 <body>
@@ -477,7 +482,7 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
     </section></div><div class="ios-settings-panel" data-settings-panel="account" hidden><section class="settings-card">
       <h3 class="account-heading">Your personal workspace</h3>
       <div class="settings-note account-description">Your tasks, reminders, and settings are private to your account.</div>
-      <div class="account-email" id="settingsAccountEmail">—</div>
+      <div class="account-email" id="settingsAccountEmail">—</div><div class="account-actions"><button type="button" class="btn btn-primary" onclick="switchAccount()">Switch Account</button></div><div class="settings-note">Sign in with another account. Your existing tasks remain saved in your current account.</div>
       
     </section></div></div></div>
 
@@ -599,7 +604,7 @@ async function handleEmailAuth(event){
 }
 async function signInWithGoogle(){
   setAuthMessage('Opening Google sign-in…');
-  const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_URL}});
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_URL,queryParams:{prompt:'select_account'}}});
   if(error)setAuthMessage(error.message,'error');
 }
 async function sendPasswordReset(){
@@ -653,6 +658,10 @@ async function handleSignedOut(){
   appSettings={reminder_notifications:true,due_today_notifications:true};
   render(); applyAppearance({theme:'light',wallpaper:'none',customWallpaper:''});
   showAuthPage();
+}
+async function switchAccount(){
+  if(!confirm('Switch account? You will be signed out of this account. Your saved tasks will not be deleted.'))return;
+  await logoutUser();
 }
 async function logoutUser(){
   closeSettings();
@@ -801,6 +810,8 @@ function showSettingsPanel(name,animate=true){
   if(!Object.prototype.hasOwnProperty.call(titles,name))return;
   const page=document.getElementById('settingsPage');
   const previous=page.dataset.panel||'menu';
+  const shell=page.querySelector('.settings-shell');
+  if(shell.getAnimations) shell.getAnimations().forEach(a=>a.cancel());
   page.dataset.panel=name;
   document.getElementById('settingsTitle').textContent=titles[name];
   document.getElementById('settingsBack').hidden=name==='menu';
@@ -808,14 +819,18 @@ function showSettingsPanel(name,animate=true){
     const active=panel.dataset.settingsPanel===name;
     panel.hidden=!active;
     panel.classList.remove('ios-panel-enter','ios-panel-return');
-    if(active&&animate&&previous!==name){void panel.offsetWidth;panel.classList.add(name==='menu'?'ios-panel-return':'ios-panel-enter');}
+
   });
   page.scrollTop=0;
+  if(animate&&previous!==name&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&shell.animate){
+    shell.animate([{transform:'translate3d('+(name==='menu'?'100%':'-100%')+',0,0)'},{transform:'translate3d(0,0,0)'}],{duration:360,easing:'cubic-bezier(.22,.75,.22,1)'});
+  }
 }
 function openSettings(){
   const page=document.getElementById('settingsPage');
   const wasOpen=page.classList.contains('open');
   page.classList.add('open');
+  page.style.setProperty('--settings-nav-height',document.getElementById('iosNav').getBoundingClientRect().height+'px');
   page.setAttribute('aria-hidden','false');
   document.body.classList.add('settings-open');
   if(!wasOpen)showSettingsPanel("menu",false);
