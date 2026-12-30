@@ -1,5 +1,5 @@
-const CACHE_NAME = 'my-tasks-v11-viewport-wallpaper';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'my-tasks-v12-calendar-2027';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', ...Array.from({length:12},(_,i)=>'./calendar-2027/'+String(i+1).padStart(2,'0')+'.webp')];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

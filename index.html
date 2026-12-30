@@ -360,6 +360,52 @@ body.settings-open #iosNav button{touch-action:manipulation;-webkit-tap-highligh
 #settingsPage{bottom:0;overflow-x:hidden;padding-bottom:calc(var(--settings-nav-height,100px) + 12px)}
 body.settings-open #iosNav{background:var(--card)}
 #settingsPage .settings-shell{overflow-x:visible;will-change:transform}
+
+/* The calendar's artwork is the supplied PDF, unmodified. All interactive elements are layered over the artwork. */
+#iosNav button{flex:1;min-width:0;padding-inline:2px}
+#calendarSection{margin-bottom:20px;min-width:0}
+body.pm-calendar-open:not(.modal-open):not(.settings-open),body.pm-calendar-open:not(.modal-open):not(.settings-open) .app{touch-action:pan-x pan-y}
+.pm-calendar-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pm-calendar-toolbar button,.pm-calendar-toolbar select,.pm-calendar-action{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:8px 12px;cursor:pointer}
+.pm-calendar-toolbar button:disabled{opacity:.35;cursor:default}
+.pm-calendar-toolbar select{flex:1;min-width:120px;font-weight:650}
+.pm-calendar-toolbar button.pm-arrow{font-size:25px;line-height:20px;padding:8px 14px}
+.pm-calendar-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:12px;background:white;box-shadow:var(--shadow);touch-action:pan-x pan-y}
+.pm-calendar-art{position:relative;background:white;width:100%;aspect-ratio:841.88977/595.27557;container-type:inline-size}
+.pm-calendar-scroll.zoomed .pm-calendar-art{min-width:920px}
+#pmCalendarArt img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pm-day{position:absolute;display:block;margin:0;padding:0;border:0;background:transparent;border-radius:0;cursor:pointer;overflow:hidden;color:#25183f;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pm-day:focus-visible,.pm-day[aria-pressed=true]{outline:2px solid #7251db;outline-offset:-2px;z-index:1}
+.pm-day.pm-today:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px #7251db}
+.pm-task-marker{position:absolute;display:flex;align-items:center;gap:.2cqw;left:3%;right:3%;bottom:1.5%;height:var(--chip-height);border-radius:2px;padding:0 .3cqw;background:#e9e1ff;color:#3d217c;font-size:clamp(5px,1.05cqw,13px);line-height:1;white-space:nowrap;overflow:hidden;font-weight:700;text-align:left}
+.pm-task-marker.pm-top{top:2%;bottom:auto;left:30%;right:3%}
+.pm-task-marker.pm-reminder{background:#dcecff;color:#234779}
+.pm-task-marker.pm-done{background:#e6e8eb;color:#585a64}
+.pm-task-marker.pm-done .pm-task-name{text-decoration:line-through}
+.pm-task-name{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.pm-marker-extra{flex:none;font-variant-numeric:tabular-nums}
+.pm-marker-count{display:none}
+@container (max-width:650px){
+  .pm-task-marker,.pm-task-marker.pm-top{left:auto;right:3%;top:3%;bottom:auto;height:auto;min-width:10px;min-height:10px;font-size:clamp(8px,1.5cqw,11px);line-height:1.15;padding:1px 2px;border-radius:3px;justify-content:center}
+  .pm-task-name,.pm-marker-extra{display:none}
+  .pm-marker-count{display:inline}
+}
+.pm-agenda{margin-top:16px;background:var(--card);border-radius:16px;padding:15px}
+.pm-agenda-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pm-agenda-head h3{font-size:18px;margin:0;letter-spacing:-.3px}
+.pm-agenda-actions{display:flex;gap:7px;flex-wrap:wrap}
+.pm-calendar-action{min-height:36px;font-size:13px;padding:7px 10px;color:var(--accent);font-weight:650}
+.pm-holiday-name{margin:8px 0;color:var(--muted);font-size:13px}
+.pm-agenda-empty{font-size:14px;color:var(--muted);padding:13px 0 3px}
+.pm-agenda-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.pm-agenda-task{flex:1;min-width:0;text-align:left;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;padding:7px 0;overflow-wrap:anywhere}
+.pm-agenda-task strong{display:block;font-size:15px}
+.pm-agenda-task small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.pm-agenda-row.pm-done .pm-agenda-task strong{text-decoration:line-through;color:var(--muted)}
+.pm-agenda-edit{color:var(--accent);background:none;border:0;cursor:pointer;font:inherit;font-size:18px;padding:8px}
+.pm-calendar-error{position:absolute;inset:0;display:grid;place-items:center;background:white;color:#25183f;text-align:center;padding:20px}
+@media(max-width:380px){#iosNav{padding-inline:5px}.pm-calendar-toolbar{gap:5px}.pm-calendar-toolbar button,.pm-calendar-toolbar select{padding-inline:8px}}
+
 </style>
 </head>
 <body>
@@ -422,6 +468,32 @@ body.settings-open #iosNav{background:var(--card)}
 
   </div>
 
+
+  <section id="calendarSection" hidden aria-label="Peppermoon 2027 calendar">
+    <div class="pm-calendar-toolbar">
+      <button type="button" class="pm-arrow" id="pmPrev" aria-label="Previous month" onclick="pmChangeMonth(pmMonth-1)">‹</button>
+      <select id="pmMonthSelect" aria-label="Calendar month" onchange="pmChangeMonth(Number(this.value))"></select>
+      <button type="button" class="pm-arrow" id="pmNext" aria-label="Next month" onclick="pmChangeMonth(pmMonth+1)">›</button>
+      <button type="button" id="pmToday" onclick="pmGoToday()">Today</button>
+      <button type="button" id="pmZoom" aria-pressed="false" onclick="pmToggleZoom()">Zoom in</button>
+    </div>
+    <div class="pm-calendar-scroll" id="pmCalendarScroll">
+      <div class="pm-calendar-art" id="pmCalendarArt">
+        <img id="pmCalendarImage" alt="" width="1684" height="1191" draggable="false">
+        <div id="pmCalendarDays"></div>
+        <div id="pmCalendarError" class="pm-calendar-error" hidden>Calendar image could not load. Please check your connection and reopen the month.</div>
+      </div>
+    </div>
+    <section class="pm-agenda" aria-label="Selected date">
+      <div class="pm-agenda-head">
+        <h3 id="pmAgendaTitle"></h3>
+        <div class="pm-agenda-actions"><button class="pm-calendar-action" type="button" onclick="openQuickReminder(null,pmSelectedDate)">+ Reminder</button><button class="pm-calendar-action" type="button" onclick="openTaskModal(pmSelectedDate)">+ Task</button></div>
+      </div>
+      <div class="pm-holiday-name" id="pmHoliday" hidden></div>
+      <div id="pmAgendaList"></div>
+    </section>
+  </section>
+
   <section class="section" id="matrixSection" hidden><div class="section-head"><h2>Priority Matrix</h2><span id="matrixCount"></span></div><div class="matrix-controls"><label for="matrixCategory">Category</label><select id="matrixCategory"><option value="all">All categories</option><option>Job</option><option>Home</option><option>Personal</option><option>Other</option></select><label for="matrixUrgency">Urgent within</label><select id="matrixUrgency"><option value="0">Today</option><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></div><div id="matrixGrid" class="matrix-grid"></div></section>
   <section class="section" id="pendingSection">
     <div class="section-head"><h2 id="iosPendingTitle">My Pending Tasks</h2><div class="ios-list-tools"><button type="button" class="ios-sort" id="iosSort" onclick="document.getElementById('priorityHeader').click()">Sort by priority</button><span id="pendingLabel"></span></div></div>
@@ -440,7 +512,7 @@ body.settings-open #iosNav{background:var(--card)}
   </section>
 </div>
 
-<nav id="iosNav" aria-label="Main navigation"><div class="ios-nav-inner"><button type="button" data-page="tasks" onclick="iosNavigate('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8m2 2h4m-10 5h10"/></svg><span>Tasks</span></button><button type="button" data-page="matrix" onclick="iosNavigate('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Matrix</span></button><button type="button" data-page="reminders" onclick="iosNavigate('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Reminders</span></button><button type="button" data-page="settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg><span>Settings</span></button></div></nav>
+<nav id="iosNav" aria-label="Main navigation"><div class="ios-nav-inner"><button type="button" data-page="tasks" onclick="iosNavigate('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 1.5 1.5L11 8m2 2h4m-10 5h10"/></svg><span>Tasks</span></button><button type="button" data-page="matrix" onclick="iosNavigate('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Matrix</span></button><button type="button" data-page="reminders" onclick="iosNavigate('reminders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Reminders</span></button><button type="button" data-page="calendar" onclick="iosNavigate('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m4 0h2m-8 3h2m4 0h2"/></svg><span>Calendar</span></button><button type="button" data-page="settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/></svg><span>Settings</span></button></div></nav>
 <div id="settingsPage" class="settings-page" aria-hidden="true"><div class="settings-shell"><div class="settings-top"><button type="button" id="settingsBack" class="ios-settings-back" onclick="showSettingsPanel('menu')" hidden aria-label="Back to Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Settings</span></button><h2 id="settingsTitle">Settings</h2></div><div id="settingsMenu" class="ios-settings-panel" data-settings-panel="menu"><div class="ios-settings-label">General</div><section class="settings-card ios-settings-group"><button type="button" class="ios-settings-row" onclick="showSettingsPanel('notifications')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button><button type="button" class="ios-settings-row" onclick="showSettingsPanel('appearance')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor"/></svg><span>Appearance</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button></section><div class="ios-settings-label">Account</div><section class="settings-card ios-settings-group"><button type="button" class="ios-settings-row" onclick="showSettingsPanel('account')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>My Account</span><span class="ios-settings-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></button><button type="button" class="ios-settings-row signout" onclick="logoutUser()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m12-9h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg><span>Sign Out</span></button></section><div class="ios-settings-footer">My Tasks</div></div><div class="ios-settings-panel" data-settings-panel="notifications" hidden><section class="settings-card">
       <h3>Notifications</h3>
       <div class="settings-note">Choose which automatic task notifications you want to receive.</div>
@@ -1095,6 +1167,106 @@ function renderMatrix(pending){
     grid.append(q);
   });
 }
+
+const pmCalendarData=[[[1,56.70167,32.89344,13.40335,12.111,"",0,18.032],[2,70.10502,32.89344,13.40333,12.111,"",0,18.032],[3,83.50837,32.89344,13.40335,12.111,"",0,18.032],[4,3.08829,45.00443,13.40335,12.111,"",0,18.032],[5,16.49164,45.00443,13.40335,12.111,"",0,18.032],[6,29.89498,45.00443,13.40335,12.111,"",0,18.032],[7,43.29833,45.00443,13.40335,12.111,"",0,18.032],[8,56.70167,45.00443,13.40335,12.111,"",0,18.032],[9,70.10502,45.00443,13.40333,12.111,"",0,18.032],[10,83.50837,45.00443,13.40335,12.111,"",0,18.032],[11,3.08829,57.11543,13.40335,12.111,"",0,18.032],[12,16.49164,57.11543,13.40335,12.111,"",0,18.032],[13,29.89498,57.11543,13.40335,12.111,"",0,18.032],[14,43.29833,57.11543,13.40335,12.111,"",0,18.032],[15,56.70167,57.11543,13.40335,12.111,"Tamil Thai Pongal Day",0,18.032],[16,70.10502,57.11543,13.40333,12.111,"",0,18.032],[17,83.50837,57.11543,13.40335,12.111,"",0,18.032],[18,3.08829,69.22643,13.40335,12.111,"",0,18.032],[19,16.49164,69.22643,13.40335,12.111,"",0,18.032],[20,29.89498,69.22643,13.40335,12.111,"",0,18.032],[21,43.29833,69.22643,13.40335,12.111,"",0,18.032],[22,56.70167,69.22643,13.40335,12.111,"Duruthu Full Moon Poya Day",0,18.032],[23,70.10502,69.22643,13.40333,12.111,"",0,18.032],[24,83.50837,69.22643,13.40335,12.111,"",0,18.032],[25,3.08829,81.33742,13.40335,12.111,"",0,18.032],[26,16.49164,81.33742,13.40335,12.111,"",0,18.032],[27,29.89498,81.33742,13.40335,12.111,"",0,18.032],[28,43.29833,81.33742,13.40335,12.111,"",0,18.032],[29,56.70167,81.33742,13.40335,12.111,"",0,18.032],[30,70.10502,81.33742,13.40333,12.111,"",0,18.032],[31,83.50837,81.33742,13.40335,12.111,"",0,18.032]],[[1,3.08829,32.89344,13.40335,15.13875,"",0,14.426],[2,16.49164,32.89344,13.40335,15.13875,"",0,14.426],[3,29.89498,32.89344,13.40335,15.13875,"",0,14.426],[4,43.29833,32.89344,13.40335,15.13875,"Independence Day",0,14.426],[5,56.70167,32.89344,13.40335,15.13875,"",0,14.426],[6,70.10502,32.89344,13.40333,15.13875,"",0,14.426],[7,83.50837,32.89344,13.40335,15.13875,"",0,14.426],[8,3.08829,48.03217,13.40335,15.13875,"",0,14.426],[9,16.49164,48.03217,13.40335,15.13875,"",0,14.426],[10,29.89498,48.03217,13.40335,15.13875,"",0,14.426],[11,43.29833,48.03217,13.40335,15.13875,"",0,14.426],[12,56.70167,48.03217,13.40335,15.13875,"",0,14.426],[13,70.10502,48.03217,13.40333,15.13875,"",0,14.426],[14,83.50837,48.03217,13.40335,15.13875,"",0,14.426],[15,3.08829,63.17093,13.40335,15.13875,"",0,14.426],[16,16.49164,63.17093,13.40335,15.13875,"",0,14.426],[17,29.89498,63.17093,13.40335,15.13875,"",0,14.426],[18,43.29833,63.17093,13.40335,15.13875,"",0,14.426],[19,56.70167,63.17093,13.40335,15.13875,"",0,14.426],[20,70.10502,63.17093,13.40333,15.13875,"Navam Full Moon Poya Day",0,14.426],[21,83.50837,63.17093,13.40335,15.13875,"",0,14.426],[22,3.08829,78.30966,13.40335,15.13875,"",0,14.426],[23,16.49164,78.30966,13.40335,15.13875,"",0,14.426],[24,29.89498,78.30966,13.40335,15.13875,"",0,14.426],[25,43.29833,78.30966,13.40335,15.13875,"",0,14.426],[26,56.70167,78.30966,13.40335,15.13875,"",0,14.426],[27,70.10502,78.30966,13.40333,15.13875,"",0,14.426],[28,83.50837,78.30966,13.40335,15.13875,"",0,14.426]],[[1,3.08829,32.89344,13.40335,12.111,"",0,18.032],[2,16.49164,32.89344,13.40335,12.111,"",0,18.032],[3,29.89498,32.89344,13.40335,12.111,"",0,18.032],[4,43.29833,32.89344,13.40335,12.111,"",0,18.032],[5,56.70167,32.89344,13.40335,12.111,"",0,18.032],[6,70.10502,32.89344,13.40333,12.111,"Maha Shivaratri Day",0,18.032],[7,83.50837,32.89344,13.40335,12.111,"",0,18.032],[8,3.08829,45.00443,13.40335,12.111,"",0,18.032],[9,16.49164,45.00443,13.40335,12.111,"",0,18.032],[10,29.89498,45.00443,13.40335,12.111,"Eid-ul-Fitr (Ramazan Festival Day)",1,18.032],[11,43.29833,45.00443,13.40335,12.111,"",0,18.032],[12,56.70167,45.00443,13.40335,12.111,"",0,18.032],[13,70.10502,45.00443,13.40333,12.111,"",0,18.032],[14,83.50837,45.00443,13.40335,12.111,"",0,18.032],[15,3.08829,57.11543,13.40335,12.111,"",0,18.032],[16,16.49164,57.11543,13.40335,12.111,"",0,18.032],[17,29.89498,57.11543,13.40335,12.111,"",0,18.032],[18,43.29833,57.11543,13.40335,12.111,"",0,18.032],[19,56.70167,57.11543,13.40335,12.111,"",0,18.032],[20,70.10502,57.11543,13.40333,12.111,"",0,18.032],[21,83.50837,57.11543,13.40335,12.111,"",0,18.032],[22,3.08829,69.22643,13.40335,12.111,"Medin Full Moon Poya Day",0,18.032],[23,16.49164,69.22643,13.40335,12.111,"",0,18.032],[24,29.89498,69.22643,13.40335,12.111,"",0,18.032],[25,43.29833,69.22643,13.40335,12.111,"",0,18.032],[26,56.70167,69.22643,13.40335,12.111,"Good Friday",0,18.032],[27,70.10502,69.22643,13.40333,12.111,"",0,18.032],[28,83.50837,69.22643,13.40335,12.111,"",0,18.032],[29,3.08829,81.33742,13.40335,12.111,"",0,18.032],[30,16.49164,81.33742,13.40335,12.111,"",0,18.032],[31,29.89498,81.33742,13.40335,12.111,"",0,18.032]],[[1,43.29833,32.89344,13.40335,12.111,"",0,18.032],[2,56.70167,32.89344,13.40335,12.111,"",0,18.032],[3,70.10502,32.89344,13.40333,12.111,"",0,18.032],[4,83.50837,32.89344,13.40335,12.111,"",0,18.032],[5,3.08829,45.00443,13.40335,12.111,"",0,18.032],[6,16.49164,45.00443,13.40335,12.111,"",0,18.032],[7,29.89498,45.00443,13.40335,12.111,"",0,18.032],[8,43.29833,45.00443,13.40335,12.111,"",0,18.032],[9,56.70167,45.00443,13.40335,12.111,"",0,18.032],[10,70.10502,45.00443,13.40333,12.111,"",0,18.032],[11,83.50837,45.00443,13.40335,12.111,"",0,18.032],[12,3.08829,57.11543,13.40335,12.111,"",0,18.032],[13,16.49164,57.11543,13.40335,12.111,"Day Prior to Sinhala & Tamil New Year Day",1,18.032],[14,29.89498,57.11543,13.40335,12.111,"Sinhala & Tamil New Year Day",0,18.032],[15,43.29833,57.11543,13.40335,12.111,"",0,18.032],[16,56.70167,57.11543,13.40335,12.111,"",0,18.032],[17,70.10502,57.11543,13.40333,12.111,"",0,18.032],[18,83.50837,57.11543,13.40335,12.111,"",0,18.032],[19,3.08829,69.22643,13.40335,12.111,"",0,18.032],[20,16.49164,69.22643,13.40335,12.111,"Bak Full Moon Poya Day",0,18.032],[21,29.89498,69.22643,13.40335,12.111,"",0,18.032],[22,43.29833,69.22643,13.40335,12.111,"",0,18.032],[23,56.70167,69.22643,13.40335,12.111,"",0,18.032],[24,70.10502,69.22643,13.40333,12.111,"",0,18.032],[25,83.50837,69.22643,13.40335,12.111,"",0,18.032],[26,3.08829,81.33742,13.40335,12.111,"",0,18.032],[27,16.49164,81.33742,13.40335,12.111,"",0,18.032],[28,29.89498,81.33742,13.40335,12.111,"",0,18.032],[29,43.29833,81.33742,13.40335,12.111,"",0,18.032],[30,56.70167,81.33742,13.40335,12.111,"",0,18.032]],[[1,70.10502,32.89344,13.40333,10.0925,"May Day (International Workers’ Day)",1,21.638],[2,83.50837,32.89344,13.40335,10.0925,"",0,13.913],[3,3.08829,42.98594,13.40335,10.0925,"",0,13.913],[4,16.49164,42.98594,13.40335,10.0925,"",0,13.913],[5,29.89498,42.98594,13.40335,10.0925,"",0,13.913],[6,43.29833,42.98594,13.40335,10.0925,"",0,13.913],[7,56.70167,42.98594,13.40335,10.0925,"",0,13.913],[8,70.10502,42.98594,13.40333,10.0925,"",0,13.913],[9,83.50837,42.98594,13.40335,10.0925,"",0,13.913],[10,3.08829,53.07843,13.40335,10.0925,"",0,13.913],[11,16.49164,53.07843,13.40335,10.0925,"",0,13.913],[12,29.89498,53.07843,13.40335,10.0925,"",0,13.913],[13,43.29833,53.07843,13.40335,10.0925,"",0,13.913],[14,56.70167,53.07843,13.40335,10.0925,"",0,13.913],[15,70.10502,53.07843,13.40333,10.0925,"",0,13.913],[16,83.50837,53.07843,13.40335,10.0925,"",0,13.913],[17,3.08829,63.17093,13.40335,10.0925,"Eid-ul-Adha (Hadji Festival Day)",1,21.638],[18,16.49164,63.17093,13.40335,10.0925,"",0,13.913],[19,29.89498,63.17093,13.40335,10.0925,"Vesak Full Moon Poya Day",1,21.638],[20,43.29833,63.17093,13.40335,10.0925,"Day Following Vesak Full Moon Poya Day",1,21.638],[21,56.70167,63.17093,13.40335,10.0925,"",0,13.913],[22,70.10502,63.17093,13.40333,10.0925,"",0,13.913],[23,83.50837,63.17093,13.40335,10.0925,"",0,13.913],[24,3.08829,73.26343,13.40335,10.09249,"",0,13.913],[25,16.49164,73.26343,13.40335,10.09249,"",0,13.913],[26,29.89498,73.26343,13.40335,10.09249,"",0,13.913],[27,43.29833,73.26343,13.40335,10.09249,"",0,13.913],[28,56.70167,73.26343,13.40335,10.09249,"",0,13.913],[29,70.10502,73.26343,13.40333,10.09249,"",0,13.913],[30,83.50837,73.26343,13.40335,10.09249,"",0,13.913],[31,3.08829,83.35591,13.40335,10.0925,"",0,13.913]],[[1,16.49164,32.89344,13.40335,12.111,"",0,18.032],[2,29.89498,32.89344,13.40335,12.111,"",0,18.032],[3,43.29833,32.89344,13.40335,12.111,"",0,18.032],[4,56.70167,32.89344,13.40335,12.111,"",0,18.032],[5,70.10502,32.89344,13.40333,12.111,"",0,18.032],[6,83.50837,32.89344,13.40335,12.111,"",0,18.032],[7,3.08829,45.00443,13.40335,12.111,"",0,18.032],[8,16.49164,45.00443,13.40335,12.111,"",0,18.032],[9,29.89498,45.00443,13.40335,12.111,"",0,18.032],[10,43.29833,45.00443,13.40335,12.111,"",0,18.032],[11,56.70167,45.00443,13.40335,12.111,"",0,18.032],[12,70.10502,45.00443,13.40333,12.111,"",0,18.032],[13,83.50837,45.00443,13.40335,12.111,"",0,18.032],[14,3.08829,57.11543,13.40335,12.111,"",0,18.032],[15,16.49164,57.11543,13.40335,12.111,"",0,18.032],[16,29.89498,57.11543,13.40335,12.111,"",0,18.032],[17,43.29833,57.11543,13.40335,12.111,"",0,18.032],[18,56.70167,57.11543,13.40335,12.111,"Poson Full Moon Poya Day",0,18.032],[19,70.10502,57.11543,13.40333,12.111,"",0,18.032],[20,83.50837,57.11543,13.40335,12.111,"",0,18.032],[21,3.08829,69.22643,13.40335,12.111,"",0,18.032],[22,16.49164,69.22643,13.40335,12.111,"",0,18.032],[23,29.89498,69.22643,13.40335,12.111,"",0,18.032],[24,43.29833,69.22643,13.40335,12.111,"",0,18.032],[25,56.70167,69.22643,13.40335,12.111,"",0,18.032],[26,70.10502,69.22643,13.40333,12.111,"",0,18.032],[27,83.50837,69.22643,13.40335,12.111,"",0,18.032],[28,3.08829,81.33742,13.40335,12.111,"",0,18.032],[29,16.49164,81.33742,13.40335,12.111,"",0,18.032],[30,29.89498,81.33742,13.40335,12.111,"",0,18.032]],[[1,43.29833,32.89344,13.40335,12.111,"",0,18.032],[2,56.70167,32.89344,13.40335,12.111,"",0,18.032],[3,70.10502,32.89344,13.40333,12.111,"",0,18.032],[4,83.50837,32.89344,13.40335,12.111,"",0,18.032],[5,3.08829,45.00443,13.40335,12.111,"",0,18.032],[6,16.49164,45.00443,13.40335,12.111,"",0,18.032],[7,29.89498,45.00443,13.40335,12.111,"",0,18.032],[8,43.29833,45.00443,13.40335,12.111,"",0,18.032],[9,56.70167,45.00443,13.40335,12.111,"",0,18.032],[10,70.10502,45.00443,13.40333,12.111,"",0,18.032],[11,83.50837,45.00443,13.40335,12.111,"",0,18.032],[12,3.08829,57.11543,13.40335,12.111,"",0,18.032],[13,16.49164,57.11543,13.40335,12.111,"",0,18.032],[14,29.89498,57.11543,13.40335,12.111,"",0,18.032],[15,43.29833,57.11543,13.40335,12.111,"",0,18.032],[16,56.70167,57.11543,13.40335,12.111,"",0,18.032],[17,70.10502,57.11543,13.40333,12.111,"",0,18.032],[18,83.50837,57.11543,13.40335,12.111,"Esala Full Moon Poya Day",0,18.032],[19,3.08829,69.22643,13.40335,12.111,"",0,18.032],[20,16.49164,69.22643,13.40335,12.111,"",0,18.032],[21,29.89498,69.22643,13.40335,12.111,"",0,18.032],[22,43.29833,69.22643,13.40335,12.111,"",0,18.032],[23,56.70167,69.22643,13.40335,12.111,"",0,18.032],[24,70.10502,69.22643,13.40333,12.111,"",0,18.032],[25,83.50837,69.22643,13.40335,12.111,"",0,18.032],[26,3.08829,81.33742,13.40335,12.111,"",0,18.032],[27,16.49164,81.33742,13.40335,12.111,"",0,18.032],[28,29.89498,81.33742,13.40335,12.111,"",0,18.032],[29,43.29833,81.33742,13.40335,12.111,"",0,18.032],[30,56.70167,81.33742,13.40335,12.111,"",0,18.032],[31,70.10502,81.33742,13.40333,12.111,"",0,18.032]],[[1,83.50837,32.89344,13.40335,10.0925,"",0,13.913],[2,3.08829,42.98594,13.40335,10.0925,"",0,13.913],[3,16.49164,42.98594,13.40335,10.0925,"",0,13.913],[4,29.89498,42.98594,13.40335,10.0925,"",0,13.913],[5,43.29833,42.98594,13.40335,10.0925,"",0,13.913],[6,56.70167,42.98594,13.40335,10.0925,"",0,13.913],[7,70.10502,42.98594,13.40333,10.0925,"",0,13.913],[8,83.50837,42.98594,13.40335,10.0925,"",0,13.913],[9,3.08829,53.07843,13.40335,10.0925,"",0,13.913],[10,16.49164,53.07843,13.40335,10.0925,"",0,13.913],[11,29.89498,53.07843,13.40335,10.0925,"",0,13.913],[12,43.29833,53.07843,13.40335,10.0925,"",0,13.913],[13,56.70167,53.07843,13.40335,10.0925,"",0,13.913],[14,70.10502,53.07843,13.40333,10.0925,"",0,13.913],[15,83.50837,53.07843,13.40335,10.0925,"Milad-un-Nabi (Holy Prophet’s Birthday)",1,21.638],[16,3.08829,63.17093,13.40335,10.0925,"Nikini Full Moon Poya Day",1,21.638],[17,16.49164,63.17093,13.40335,10.0925,"",0,13.913],[18,29.89498,63.17093,13.40335,10.0925,"",0,13.913],[19,43.29833,63.17093,13.40335,10.0925,"",0,13.913],[20,56.70167,63.17093,13.40335,10.0925,"",0,13.913],[21,70.10502,63.17093,13.40333,10.0925,"",0,13.913],[22,83.50837,63.17093,13.40335,10.0925,"",0,13.913],[23,3.08829,73.26343,13.40335,10.09249,"",0,13.913],[24,16.49164,73.26343,13.40335,10.09249,"",0,13.913],[25,29.89498,73.26343,13.40335,10.09249,"",0,13.913],[26,43.29833,73.26343,13.40335,10.09249,"",0,13.913],[27,56.70167,73.26343,13.40335,10.09249,"",0,13.913],[28,70.10502,73.26343,13.40333,10.09249,"",0,13.913],[29,83.50837,73.26343,13.40335,10.09249,"",0,13.913],[30,3.08829,83.35591,13.40335,10.0925,"",0,13.913],[31,16.49164,83.35591,13.40335,10.0925,"",0,13.913]],[[1,29.89498,32.89344,13.40335,12.111,"",0,18.032],[2,43.29833,32.89344,13.40335,12.111,"",0,18.032],[3,56.70167,32.89344,13.40335,12.111,"",0,18.032],[4,70.10502,32.89344,13.40333,12.111,"",0,18.032],[5,83.50837,32.89344,13.40335,12.111,"",0,18.032],[6,3.08829,45.00443,13.40335,12.111,"",0,18.032],[7,16.49164,45.00443,13.40335,12.111,"",0,18.032],[8,29.89498,45.00443,13.40335,12.111,"",0,18.032],[9,43.29833,45.00443,13.40335,12.111,"",0,18.032],[10,56.70167,45.00443,13.40335,12.111,"",0,18.032],[11,70.10502,45.00443,13.40333,12.111,"",0,18.032],[12,83.50837,45.00443,13.40335,12.111,"",0,18.032],[13,3.08829,57.11543,13.40335,12.111,"",0,18.032],[14,16.49164,57.11543,13.40335,12.111,"",0,18.032],[15,29.89498,57.11543,13.40335,12.111,"Binara Full Moon Poya Day",0,18.032],[16,43.29833,57.11543,13.40335,12.111,"",0,18.032],[17,56.70167,57.11543,13.40335,12.111,"",0,18.032],[18,70.10502,57.11543,13.40333,12.111,"",0,18.032],[19,83.50837,57.11543,13.40335,12.111,"",0,18.032],[20,3.08829,69.22643,13.40335,12.111,"",0,18.032],[21,16.49164,69.22643,13.40335,12.111,"",0,18.032],[22,29.89498,69.22643,13.40335,12.111,"",0,18.032],[23,43.29833,69.22643,13.40335,12.111,"",0,18.032],[24,56.70167,69.22643,13.40335,12.111,"",0,18.032],[25,70.10502,69.22643,13.40333,12.111,"",0,18.032],[26,83.50837,69.22643,13.40335,12.111,"",0,18.032],[27,3.08829,81.33742,13.40335,12.111,"",0,18.032],[28,16.49164,81.33742,13.40335,12.111,"",0,18.032],[29,29.89498,81.33742,13.40335,12.111,"",0,18.032],[30,43.29833,81.33742,13.40335,12.111,"",0,18.032]],[[1,56.70167,32.89344,13.40335,12.111,"",0,18.032],[2,70.10502,32.89344,13.40333,12.111,"",0,18.032],[3,83.50837,32.89344,13.40335,12.111,"",0,18.032],[4,3.08829,45.00443,13.40335,12.111,"",0,18.032],[5,16.49164,45.00443,13.40335,12.111,"",0,18.032],[6,29.89498,45.00443,13.40335,12.111,"",0,18.032],[7,43.29833,45.00443,13.40335,12.111,"",0,18.032],[8,56.70167,45.00443,13.40335,12.111,"",0,18.032],[9,70.10502,45.00443,13.40333,12.111,"",0,18.032],[10,83.50837,45.00443,13.40335,12.111,"",0,18.032],[11,3.08829,57.11543,13.40335,12.111,"",0,18.032],[12,16.49164,57.11543,13.40335,12.111,"",0,18.032],[13,29.89498,57.11543,13.40335,12.111,"",0,18.032],[14,43.29833,57.11543,13.40335,12.111,"",0,18.032],[15,56.70167,57.11543,13.40335,12.111,"Vap Full Moon Poya Day",0,18.032],[16,70.10502,57.11543,13.40333,12.111,"",0,18.032],[17,83.50837,57.11543,13.40335,12.111,"",0,18.032],[18,3.08829,69.22643,13.40335,12.111,"",0,18.032],[19,16.49164,69.22643,13.40335,12.111,"",0,18.032],[20,29.89498,69.22643,13.40335,12.111,"",0,18.032],[21,43.29833,69.22643,13.40335,12.111,"",0,18.032],[22,56.70167,69.22643,13.40335,12.111,"",0,18.032],[23,70.10502,69.22643,13.40333,12.111,"",0,18.032],[24,83.50837,69.22643,13.40335,12.111,"",0,18.032],[25,3.08829,81.33742,13.40335,12.111,"",0,18.032],[26,16.49164,81.33742,13.40335,12.111,"",0,18.032],[27,29.89498,81.33742,13.40335,12.111,"",0,18.032],[28,43.29833,81.33742,13.40335,12.111,"Deepavali Festival Day",0,18.032],[29,56.70167,81.33742,13.40335,12.111,"",0,18.032],[30,70.10502,81.33742,13.40333,12.111,"",0,18.032],[31,83.50837,81.33742,13.40335,12.111,"",0,18.032]],[[1,3.08829,32.89344,13.40335,12.111,"",0,18.032],[2,16.49164,32.89344,13.40335,12.111,"",0,18.032],[3,29.89498,32.89344,13.40335,12.111,"",0,18.032],[4,43.29833,32.89344,13.40335,12.111,"",0,18.032],[5,56.70167,32.89344,13.40335,12.111,"",0,18.032],[6,70.10502,32.89344,13.40333,12.111,"",0,18.032],[7,83.50837,32.89344,13.40335,12.111,"",0,18.032],[8,3.08829,45.00443,13.40335,12.111,"",0,18.032],[9,16.49164,45.00443,13.40335,12.111,"",0,18.032],[10,29.89498,45.00443,13.40335,12.111,"",0,18.032],[11,43.29833,45.00443,13.40335,12.111,"",0,18.032],[12,56.70167,45.00443,13.40335,12.111,"",0,18.032],[13,70.10502,45.00443,13.40333,12.111,"Il Full Moon Poya Day",0,18.032],[14,83.50837,45.00443,13.40335,12.111,"",0,18.032],[15,3.08829,57.11543,13.40335,12.111,"",0,18.032],[16,16.49164,57.11543,13.40335,12.111,"",0,18.032],[17,29.89498,57.11543,13.40335,12.111,"",0,18.032],[18,43.29833,57.11543,13.40335,12.111,"",0,18.032],[19,56.70167,57.11543,13.40335,12.111,"",0,18.032],[20,70.10502,57.11543,13.40333,12.111,"",0,18.032],[21,83.50837,57.11543,13.40335,12.111,"",0,18.032],[22,3.08829,69.22643,13.40335,12.111,"",0,18.032],[23,16.49164,69.22643,13.40335,12.111,"",0,18.032],[24,29.89498,69.22643,13.40335,12.111,"",0,18.032],[25,43.29833,69.22643,13.40335,12.111,"",0,18.032],[26,56.70167,69.22643,13.40335,12.111,"",0,18.032],[27,70.10502,69.22643,13.40333,12.111,"",0,18.032],[28,83.50837,69.22643,13.40335,12.111,"",0,18.032],[29,3.08829,81.33742,13.40335,12.111,"",0,18.032],[30,16.49164,81.33742,13.40335,12.111,"",0,18.032]],[[1,29.89498,32.89344,13.40335,12.111,"",0,18.032],[2,43.29833,32.89344,13.40335,12.111,"",0,18.032],[3,56.70167,32.89344,13.40335,12.111,"",0,18.032],[4,70.10502,32.89344,13.40333,12.111,"",0,18.032],[5,83.50837,32.89344,13.40335,12.111,"",0,18.032],[6,3.08829,45.00443,13.40335,12.111,"",0,18.032],[7,16.49164,45.00443,13.40335,12.111,"",0,18.032],[8,29.89498,45.00443,13.40335,12.111,"",0,18.032],[9,43.29833,45.00443,13.40335,12.111,"",0,18.032],[10,56.70167,45.00443,13.40335,12.111,"",0,18.032],[11,70.10502,45.00443,13.40333,12.111,"",0,18.032],[12,83.50837,45.00443,13.40335,12.111,"",0,18.032],[13,3.08829,57.11543,13.40335,12.111,"Unduwap Full Moon Poya Day",0,18.032],[14,16.49164,57.11543,13.40335,12.111,"",0,18.032],[15,29.89498,57.11543,13.40335,12.111,"",0,18.032],[16,43.29833,57.11543,13.40335,12.111,"",0,18.032],[17,56.70167,57.11543,13.40335,12.111,"",0,18.032],[18,70.10502,57.11543,13.40333,12.111,"",0,18.032],[19,83.50837,57.11543,13.40335,12.111,"",0,18.032],[20,3.08829,69.22643,13.40335,12.111,"",0,18.032],[21,16.49164,69.22643,13.40335,12.111,"",0,18.032],[22,29.89498,69.22643,13.40335,12.111,"",0,18.032],[23,43.29833,69.22643,13.40335,12.111,"",0,18.032],[24,56.70167,69.22643,13.40335,12.111,"",0,18.032],[25,70.10502,69.22643,13.40333,12.111,"Christmas Day",0,18.032],[26,83.50837,69.22643,13.40335,12.111,"",0,18.032],[27,3.08829,81.33742,13.40335,12.111,"",0,18.032],[28,16.49164,81.33742,13.40335,12.111,"",0,18.032],[29,29.89498,81.33742,13.40335,12.111,"",0,18.032],[30,43.29833,81.33742,13.40335,12.111,"",0,18.032],[31,56.70167,81.33742,13.40335,12.111,"",0,18.032]]];
+const pmMonthNames=Array.from({length:12},(_,i)=>new Date(2027,i,1).toLocaleDateString('en-GB',{month:'long'}));
+let pmMonth=0,pmSelectedDate='',pmImageMonth=-1;
+const pmDate=(m,d)=>'2027-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const pmEl=id=>document.getElementById(id);
+function pmDateToday(){return quickNow().slice(0,10);}
+function pmInitialDate(){
+  const today=pmDateToday();
+  return today<'2027-01-01'?'2027-01-01':today>'2027-12-31'?'2027-12-31':today;
+}
+function pmEnsureCalendar(){
+  if(pmSelectedDate)return;
+  pmSelectedDate=pmInitialDate();pmMonth=Number(pmSelectedDate.slice(5,7))-1;
+  pmMonthNames.forEach((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name+' 2027';pmEl('pmMonthSelect').append(o);});
+  pmEl('pmCalendarImage').addEventListener('load',()=>{pmEl('pmCalendarError').hidden=true;});
+  pmEl('pmCalendarImage').addEventListener('error',()=>{pmEl('pmCalendarError').hidden=false;});
+}
+function pmChangeMonth(m){
+  if(!Number.isInteger(m)||m<0||m>11)return;
+  pmEnsureCalendar();pmMonth=m;
+  const today=pmDateToday();
+  pmSelectedDate=today.slice(0,7)===pmDate(m,1).slice(0,7)?today:pmDate(m,1);
+  pmRenderCalendar();
+}
+function pmGoToday(){
+  const today=pmDateToday();
+  if(!today.startsWith('2027-'))return;
+  pmMonth=Number(today.slice(5,7))-1;pmSelectedDate=today;pmRenderCalendar();
+}
+function pmToggleZoom(){
+  const isZoom=pmEl('pmCalendarScroll').classList.toggle('zoomed');
+  pmEl('pmZoom').setAttribute('aria-pressed',String(isZoom));
+  pmEl('pmZoom').textContent=isZoom?'Fit month':'Zoom in';
+  if(!isZoom)pmEl('pmCalendarScroll').scrollLeft=0;
+}
+// A task is shown on its deadline and on its configured reminder date (only once when they coincide).
+function pmEntries(date){
+  return tasks.filter(t=>t.deadline===date||t.reminderDate===date).map(t=>{
+    const due=t.deadline===date, reminder=t.reminderDate===date;
+    return {t,due,reminder,label:due&&reminder?'Deadline · Reminder':due?'Deadline':'Reminder'};
+  }).sort((a,b)=>Number(isDone(a.t))-Number(isDone(b.t))||Number(b.due)-Number(a.due)||(a.t.reminderTime||'').localeCompare(b.t.reminderTime||'')||a.t.name.localeCompare(b.t.name));
+}
+function pmRenderCalendar(){
+  pmEnsureCalendar();
+  const today=pmDateToday();
+  pmEl('pmMonthSelect').value=String(pmMonth);pmEl('pmPrev').disabled=pmMonth===0;pmEl('pmNext').disabled=pmMonth===11;
+  pmEl('pmToday').disabled=!today.startsWith('2027-');pmEl('pmToday').hidden=pmEl('pmToday').disabled;
+  pmEl('pmToday').title=pmEl('pmToday').disabled?'The supplied calendar covers January–December 2027':'Go to today';
+  if(pmImageMonth!==pmMonth||pmEl('pmCalendarError').hidden===false){
+    pmImageMonth=pmMonth;pmEl('pmCalendarImage').alt='Peppermoon '+pmMonthNames[pmMonth]+' 2027 Sri Lanka monthly calendar';
+    pmEl('pmCalendarError').hidden=true;pmEl('pmCalendarImage').src='calendar-2027/'+String(pmMonth+1).padStart(2,'0')+'.webp';
+  }
+  const grid=pmEl('pmCalendarDays'),fragment=document.createDocumentFragment();
+  for(const [day,x,y,w,h,holiday,top,chip] of pmCalendarData[pmMonth]){
+    const date=pmDate(pmMonth,day),entries=pmEntries(date);
+    const b=document.createElement('button');b.type='button';b.className='pm-day'+(date===today?' pm-today':'');b.dataset.date=date;
+    Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});b.style.setProperty('--chip-height',chip+'%');
+    b.setAttribute('aria-pressed',String(date===pmSelectedDate));
+    b.setAttribute('aria-label',day+' '+pmMonthNames[pmMonth]+' 2027'+(holiday?', '+holiday:'')+', '+entries.length+' task'+(entries.length===1?'':'s'));
+    if(entries.length){
+      const first=entries[0],marker=document.createElement('span');
+      marker.className='pm-task-marker'+(top?' pm-top':'')+(!first.due?' pm-reminder':'')+(isDone(first.t)?' pm-done':'');
+      const label=document.createElement('span');label.className='pm-task-name';label.textContent=first.t.name;marker.append(label);
+      if(entries.length>1){const extra=document.createElement('span');extra.className='pm-marker-extra';extra.textContent='+'+(entries.length-1);marker.append(extra);}
+      const count=document.createElement('span');count.className='pm-marker-count';count.textContent=entries.length;marker.append(count);
+      marker.setAttribute('aria-hidden','true');b.append(marker);
+      b.title=entries.map(e=>e.label+': '+e.t.name).join('\n');
+    }
+    b.addEventListener('click',()=>{
+      pmSelectedDate=date;
+      grid.querySelectorAll('.pm-day').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.date===date)));
+      pmRenderAgenda();
+    });
+    fragment.append(b);
+  }
+  grid.replaceChildren(fragment);pmRenderAgenda();
+}
+function pmRenderAgenda(){
+  const day=Number(pmSelectedDate.slice(8,10)),cell=pmCalendarData[pmMonth].find(c=>c[0]===day);
+  pmEl('pmAgendaTitle').textContent=new Date(2027,pmMonth,day).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const weekday=new Date(2027,pmMonth,day).getDay();
+  const holiday=cell?.[5]||((weekday===0||weekday===6)?'Weekend bank holiday':'');
+  pmEl('pmHoliday').textContent=holiday;pmEl('pmHoliday').hidden=!holiday;
+  const list=pmEl('pmAgendaList');list.replaceChildren();
+  const entries=pmEntries(pmSelectedDate);
+  if(!entries.length){const empty=document.createElement('div');empty.className='pm-agenda-empty';empty.textContent='No tasks or reminders on this date.';list.append(empty);return;}
+  for(const {t,due,reminder,label} of entries){
+    const row=document.createElement('div');row.className='pm-agenda-row'+(isDone(t)?' pm-done':'');
+    const check=document.createElement('button');check.type='button';check.className='ios-check'+(isDone(t)?' ios-checked':'');check.textContent=isDone(t)?'✓':'';
+    check.setAttribute('aria-label',(isDone(t)?'Restore ':'Complete ')+t.name);check.onclick=()=>changeStatus(t.id,isDone(t)?'Pending':'Completed');
+    const task=document.createElement('button');task.type='button';task.className='pm-agenda-task';task.onclick=()=>editTask(t.id);
+    const title=document.createElement('strong');title.textContent=t.name;
+    const details=document.createElement('small');details.textContent=label+(reminder&&t.reminderTime?' · '+t.reminderTime:'')+' · '+(t.type||'Other')+' · '+(t.priority||'Normal')+(isDone(t)?' · '+t.status:'');
+    task.append(title,details);
+    const edit=document.createElement('button');edit.type='button';edit.className='pm-agenda-edit';edit.textContent='✎';edit.setAttribute('aria-label','Edit '+t.name);edit.onclick=()=>editTask(t.id);
+    row.append(check,task,edit);list.append(row);
+  }
+}
+
 function iosNavigate(page){
   if(page==='settings'){openSettings();return;}
   if(document.getElementById('settingsPage').classList.contains('open'))closeSettings();
@@ -1117,10 +1289,15 @@ function render(){
   document.getElementById('pendingCount').textContent=pending.length;
   document.getElementById('dueSoonCount').textContent=pending.filter(isDueSoon).length;
   document.getElementById('overdueCount').textContent=pending.filter(t=>daysUntil(t.deadline)<0).length;
-  const matrix=currentFilter==='matrix';
+  const matrix=currentFilter==='matrix',calendar=currentFilter==='calendar';
+  document.body.classList.toggle('pm-calendar-open',calendar);
+  document.querySelector('.topbar').hidden=calendar;
+  document.querySelector('.stats').hidden=calendar;
+  document.getElementById('calendarSection').hidden=!calendar;
   document.getElementById('matrixSection').hidden=!matrix;
-  document.getElementById('pendingSection').hidden=matrix;
-  document.getElementById('completedSection').hidden=matrix;
+  document.getElementById('pendingSection').hidden=matrix||calendar;
+  document.getElementById('completedSection').hidden=matrix||calendar;
+  if(calendar){pmRenderCalendar();return;}
   if(matrix){renderMatrix(pending);return;}
   let shown=pending.filter(matchesFilter);
   if(currentFilter==='all'){
@@ -1207,7 +1384,7 @@ function quickSetPeriod(p){quickPeriod=p;qEl('quickAM').setAttribute('aria-press
 function quickStep(unit,delta){const el=qEl(unit==='hour'?'quickHour':'quickMinute');const n=Number(el.value)||0;el.value=unit==='hour'?String(((n-1+delta+12)%12)+1):String((n+delta+60)%60).padStart(2,'0');quickUpdateSummary();}
 function quickTimeValue(){const h=Number(qEl('quickHour').value),m=Number(qEl('quickMinute').value);if(!qEl('quickHour').value||!qEl('quickMinute').value||!Number.isInteger(h)||!Number.isInteger(m)||h<1||h>12||m<0||m>59)return '';return String(h%12+(quickPeriod==='PM'?12:0)).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function quickUpdateSummary(){const time=quickTimeValue();qEl('quickSummary').textContent=quickDate&&time?fmt(quickDate)+' · '+qEl('quickHour').value+':'+String(Number(qEl('quickMinute').value)).padStart(2,'0')+' '+quickPeriod:'Select date and time';}
-function openQuickReminder(t=null){
+function openQuickReminder(t=null,date=null){
   if(!currentUser)return;
   qEl('quickForm').reset();qEl('quickId').value=t?.id||'';qEl('quickTitle').textContent=t?'Edit Quick Reminder':'Quick Reminder';
   qEl('quickName').value=t?.name||'';qEl('quickCategory').value=t?.type||'Other';qEl('quickPriority').value=t?.priority||'Normal';
@@ -1215,7 +1392,7 @@ function openQuickReminder(t=null){
   qEl('quickRepeat').checked=repeat>0;qEl('quickRepeatUnit').value=String(unit);qEl('quickRepeatValue').value=repeat?String(repeat/unit):'30';quickRepeatVisibility();
   const next=new Date(quickNow()+':00Z');next.setUTCMinutes(next.getUTCMinutes()+5);
   const iso=next.toISOString(),time=t?.reminderTime||iso.slice(11,16),h=Number(time.slice(0,2));
-  qEl('quickHour').value=String(h%12||12);qEl('quickMinute').value=time.slice(3,5);quickSetPeriod(h>=12?'PM':'AM');quickSelectDate(t?.reminderDate||iso.slice(0,10));
+  qEl('quickHour').value=String(h%12||12);qEl('quickMinute').value=time.slice(3,5);quickSetPeriod(h>=12?'PM':'AM');quickSelectDate(t?.reminderDate||date||iso.slice(0,10));
   document.body.classList.add('modal-open');qEl('quickDialog').showModal();
 }
 function quickRepeatVisibility(){const on=qEl('quickRepeat').checked;qEl('quickRepeatFields').hidden=!on;qEl('quickRepeatValue').disabled=!on;qEl('quickRepeatValue').required=on;qEl('quickRepeatUnit').disabled=!on;}
@@ -1239,13 +1416,13 @@ qEl('quickForm').addEventListener('submit',async e=>{
   catch(err){console.error(err);alert('Could not save the reminder. Please try again.');}
   finally{btn.disabled=false;btn.textContent='Save Reminder';}
 });
-function openTaskModal(){
+function openTaskModal(date=null){
   if(!currentUser)return;
   document.getElementById('modalTitle').textContent='Add Task';
   document.getElementById('taskForm').reset();
   document.getElementById('taskId').value='';
-  document.getElementById('taskStart').value=todayISO();
-  document.getElementById('taskDeadline').value=todayISO();
+  document.getElementById('taskStart').value=date&&date<todayISO()?date:todayISO();
+  document.getElementById('taskDeadline').value=date||todayISO();
   document.getElementById('continuousRemindersEnabled').checked=false;
   updateContinuousReminderOptions();
   syncReminderLimit();
